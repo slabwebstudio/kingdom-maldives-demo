@@ -507,6 +507,41 @@ footer button{padding:10px 0;text-decoration:underline}
 @media(max-width:365px){.card h3{font-size:14px}.card small,.rate{font-size:12px}.action strong{font-size:16px}.action small{font-size:11px}}
 
 .demoRate{margin-top:5px;font-size:13px}
+
+.packHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.packHead .heading{margin:0}
+.packHead button+button{font-size:14px;color:var(--ios);font-weight:600;min-height:38px}
+.packHead svg{width:17px}
+.duo h3{grid-column:span 2;font-size:13px;font-weight:550;color:#616469;margin:4px 0 -7px}
+.duo b{display:block;font-size:16px;margin:6px 0 4px;line-height:1.2}
+.duo small{font-size:13px}
+.duo select{font-size:14px;min-height:44px}
+.duo img{height:clamp(90px,14svh,148px)}
+.duo>div{padding-bottom:10px}
+.duo{margin-bottom:20px}
+.lookup[open] .body,.wizard[open] .body{animation:searchIn .33s cubic-bezier(.16,.78,.28,1)}
+@keyframes searchIn{from{opacity:.15;transform:translateY(25px)}}
+.rail .card{scroll-snap-stop:always}
+.rail .card .track{overflow-x:hidden}
+.rail .photo .slide:not(:first-child){display:none}
+.rail .photo .dots{display:none}
+.rail .card .photo{transition:transform .32s ease}
+.rail .card:active .photo{transform:scale(.965)}
+.rail{scroll-snap-type:x mandatory}
+.rail .card .photo img{will-change:auto}
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+ .rail .card{animation:cardPass linear both;animation-timeline:view(x);animation-range:entry 0% exit 100%}
+ @keyframes cardPass{0%{scale:.93;opacity:.65}30%,70%{scale:1;opacity:1}100%{scale:.93;opacity:.65}}
+ }
+}
+@media(prefers-reduced-motion:reduce){.lookup[open] .body,.wizard[open] .body{animation:none}}
+
+.chooseTour{display:flex;align-items:center;min-height:50px;position:relative;color:#005cbd}
+.chooseTour:focus-within{outline:2px solid #0067d6;border-radius:7px}
+.chooseTour select{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+.duo .chooseTour b{margin:0;letter-spacing:-.03em}
+.duo{gap:12px}
 </style></head><body>
 <div id="shell"><main id="screen"></main><nav aria-label="Основное меню"></nav></div>
 <dialog id="panel" aria-label="Подробности"></dialog>
@@ -1223,7 +1258,7 @@ function photoCard(i) {
 function openPhotoCard(b,i) {
  originCard=b.closest('article').querySelector('.photo')
  const strip=b.closest('article').querySelector('.track')
- const index=Math.round(strip.scrollLeft/strip.clientWidth)
+ const index=b.closest(".rail")?0:Math.round(strip.scrollLeft/strip.clientWidth)
  detail(i)
  const target=panel.querySelector('.gallery .track')
  if(target){
@@ -1369,13 +1404,13 @@ let spec,stepNo=0,month,cal,proposal=[],recent=[],tripStatus='draft',confirmTime
 try{recent=JSON.parse(localStorage.getItem('kingdom3.recent')||'[]').filter(valid).slice(0,4)
  const prev=localStorage.getItem('kingdom3.status');if(['pending','confirmed'].includes(prev))tripStatus=prev}catch{}
 function remember(i){recent=[i,...recent.filter(j=>j!==i)].slice(0,4);try{localStorage.setItem('kingdom3.recent',JSON.stringify(recent))}catch{}}
-function searchOpen(){
- if(tab===1)return directSearch()
+function searchOpen(){directSearch()}
+function planIsland(){
  spec={type:0,date:nextDay(7),end:nextDay(11),a:2,limit:0}
  planner(0)
 }
 function directSearch(){
- const back=tab===1?'hide()':'planner(0)'
+ const back=mode==='wizard'?'planner(0)':'hide()'
  modal('lookup',`<form class="searchbar" onsubmit="event.preventDefault();$('#query').blur()"><label>${icon('search')}<input id="query" type="search" enterkeyhint="search" autocomplete="off" placeholder="Место, отель или экскурсия" aria-label="Поиск на Тодду" oninput="matchesFor(this.value)"></label><button type="button" onclick="${back}">Отмена</button></form><div class="body" id="results"></div>`,'Поиск по острову')
  islandResults();$('#query').focus({preventScroll:true});syncKeyboard()
 }
@@ -1615,8 +1650,8 @@ function startDates(){
  const x=pending,i=x.i,d=items[i]
  modal('configure',topbar(editing<0?'Планирование':'Изменить','detail(active,editing)')+`<div class="body">
  <div class="match">${img(d.photos[0])}<div><h3>${d.name}</h3><small>${price(i)}${unit(i)}</small></div></div>
- <button class="match" onclick="openCalendar(false)">${icon('calendar-days')}<div><b>${spanDate(x)}</b><small>${stay(i)?lengthText(x):d.time}</small></div>${icon('chevron-right')}</button>
- ${stay(i)?'':`<div class="quickDays">${[1,2,3].map(n=>`<button aria-pressed="${nextDay(n)===x.date}" onclick="pending.date=nextDay(${n});startDates()">${n===1?'Завтра':fmt(nextDay(n))}</button>`).join('')}</div>`}<div id="steppers"></div><small>${stay(i)?'Цена за номер зависит от сезона. ':''}Дату и наличие мест подтверждает организатор.</small>
+ <button class="match" onclick="openCalendar(false)">${icon('calendar-days')}<div><b>${spanDate(x)}</b><small>${stay(i)?lengthText(x):d.time} · Изменить дату</small></div>${icon('chevron-right')}</button>
+ <div id="steppers"></div><small>${stay(i)?'Цена за номер зависит от сезона. ':''}Дату и наличие мест подтверждает организатор.</small>
  </div><div class="action"><div id="summary"></div><button class="primary" onclick="addItem()">${editing<0?'Добавить':'Сохранить'}</button></div>`,d.name)
  configure()
 }
@@ -1647,37 +1682,27 @@ function startEdit(j){
 }
 function removeItem(j){plan.splice(j,1);saveChanges();go(3)}
 function tripPage(){
- if(!plan.length&&brief)return packRail()
- if(!plan.length)return `<div class="postcards"><div>${img('turtle')}</div><div>${img('4-2')}</div></div><div class="noTrips"><h2>Как проведём первый день?</h2><p>Поплавайте с черепахами или отправьтесь за дельфинами на закате.</p><button class="primary" onclick="searchOpen()">Спланировать отдых</button></div>${rail(1,'Идеи для поездки')}`
+
+ if(!plan.length)return `<div class="postcards"><div>${img('turtle')}</div><div>${img('4-2')}</div></div><div class="noTrips"><h2>Как проведём первый день?</h2><p>Поплавайте с черепахами или отправьтесь за дельфинами на закате.</p><button class="primary" onclick="planIsland()">Спланировать отдых</button></div>${rail(1,'Идеи для поездки')}`
  plan.sort((a,b)=>a.date.localeCompare(b.date)||(hours[a.i]||'00').localeCompare(hours[b.i]||'00'))
  const ends=plan.map(x=>stay(x.i)?x.end:x.date).sort()
- const first=fmt(plan[0].date),last=fmt(ends.at(-1)),waiting=tripStatus==='pending',confirmed=tripStatus==='confirmed'
+ const first=fmt(plan[0].date),last=fmt(ends.at(-1))
  return `<button class="tripCover" onclick="showMap()">
  ${img('2-1')}<span><b>Тодду</b>${first===last?first:first+' - '+last}</span><em>${icon('map')} Карта</em></button>
- ${waiting||confirmed?`<div class="status">${icon(confirmed?'check-circle-2':'clock')}<b>${confirmed?'Бронь подтверждена':'Ожидает подтверждения'} · Демо</b><small>Реальной заявки нет.${waiting?' Нажмите, чтобы увидеть пример ответа.':''}</small>${waiting?'<button class="edit" onclick="simulate()">Показать ответ организатора</button>':''}</div>`:''}
  ${plan.map((x,j)=>`${x.date!==plan[j-1]?.date?`<h3 class="day">${fmt(x.date,{day:'numeric',month:'long',weekday:'long'})}</h3>`:''}${tripRow(x,j)}`).join('')}
  <button class="link" onclick="cat=0;lastY=0;go(0)">${icon('plus')} Добавить ещё</button>
  <div class="total"><b>Ориентировочно</b><h2>${money(sum(plan))}</h2></div>
- <button class="primary wide" onclick="reviewTrip()">${waiting||confirmed?'Детали заявки':'Проверить поездку'}</button>`
+ <button class="primary wide" onclick="reviewTrip()">Проверить поездку</button>`
 }
 function reviewTrip(){
- const draft=tripStatus==='draft'
+
  const conflicts=plan.some((x,j)=>x.date<localDay()||plan.some((y,k)=>k!==j&&stay(x.i)&&stay(y.i)&&x.date<y.end&&y.date<x.end))
- modal('review',topbar('Детали бронирования')+`<div class="body"><small>${draft?'Проверьте даты и состав поездки.':'Демонстрационная заявка'}</small>
+ modal('review',topbar('План поездки')+`<div class="body"><small>Проверьте даты и состав поездки.</small>
  ${plan.map((x,j)=>`<h3 class="day">${spanDate(x)}</h3>${tripRow(x,j,false)}<small>${stay(x.i)?lengthText(x)+' × '+price(x.i):x.a+' × '+price(x.i)+(x.k?' + '+x.k+' × '+money(items[x.i].price/2):'')+(x.b?' · бесплатно '+x.b:'')}</small>`).join('')}
  <div class="total"><b>Итого</b><h2>${money(sum(plan))}</h2></div>
- <p>${conflicts?'Проверьте прошедшие даты и пересечения проживания. Нажмите на позицию, чтобы изменить её.':'Демо без оплаты. Заявка останется на этом устройстве. Менеджер её не получит.'}</p>
- </div><div class="action"><button class="primary wide" onclick="${draft&&!conflicts?'sendDemo()':'hide()'}">${draft&&!conflicts?'Отправить тестовую заявку':'К поездке'}</button></div>`,'Проверка бронирования')
+ <p>${conflicts?'Проверьте прошедшие даты и пересечения проживания. Нажмите на позицию, чтобы изменить её.':'План сохранён на этом устройстве. Цены примерные, места не забронированы.'}</p>
+ </div><div class="action"><button class="primary wide" onclick="hide()">К поездке</button></div>`,'Проверка бронирования')
 }
-function sendDemo(){
- statusTo('pending');go(3)
- modal('response',`<div class="body"><div class="stamp">${icon('clock')}</div><h2>Заявка на рассмотрении</h2><p>В рабочей версии организатор получит даты, число гостей и выбранные места автоматически.</p><small>Демо · Ничего не отправлено</small></div><div class="action"><button class="primary wide" onclick="simulate()">Показать ответ организатора</button></div>`,'Тестовая заявка')
-}
-function simulate(){
- statusTo('confirmed');go(3)
- modal('response',`<div class="body"><div class="stamp">${icon('check')}</div><h2>До встречи на Тодду!</h2><p>Места подтверждены. Подробности в разделе «Поездки».</p><small>Пример ответа · Реальной брони нет</small></div><div class="action"><button class="primary wide" onclick="hide()">К поездке</button></div>`,'Пример подтверждения')
-}
-
 function included(i){
  if(i>2)return `<h3>${stay(i)?'В номере':'Что включено'}</h3><div class="perk">${icon('check')}${items[i].extra}</div>`
 
@@ -1732,7 +1757,7 @@ const resultRow=i=>`<button class="match" onclick="remember(${i});detail(${i})">
 function islandResults(){
  const list=(name,ids)=>`<h3>${name}</h3>${ids.map(resultRow).join('')}`
  const filters=['Туры','Манты','Пляжи','Отели','Кафе','Рыбалка','Дайвинг','Стадион']
- $('#results').innerHTML=`<h3>Попробуйте найти</h3><div class="suggest">${filters.map(t=>`<button onclick="$('#query').value='${t}';matchesFor('${t}');$('#query').blur()">${t}</button>`).join('')}</div>`+
+ $('#results').innerHTML=`${tab===1?'':'<button class="link" onclick="planIsland()">Подобрать жильё и занятия по датам →</button><button class="link" onclick="focusComparison()">Сравнить туры →</button>'}<h3>Попробуйте найти</h3><div class="suggest">${filters.map(t=>`<button onclick="$('#query').value='${t}';matchesFor('${t}');$('#query').blur()">${t}</button>`).join('')}</div>`+
  (recent.length?list('Недавно смотрели',recent):'')+list('На острове',[1,5,0,9,13,15,12,19])+list('Туры с остановкой на Тодду',packages.filter(i=>items[i].name.includes('Тодду')))+list('Жильё и пляжи',[3,4,6,7])+'<h3>Места на карте</h3>'+[4,5,6,7,8,15,11,12].map(placeRow).join('')
  refresh()
 }
@@ -1742,7 +1767,7 @@ function restoreQuery(){
  directSearch();$('#query').value=q;matchesFor(q)
 }
 function packRail(){
- return `<section><button class="heading" onclick="allPackages()">Туры Kingdom of Maldives ${icon('chevron-right')}</button><div class="rail">${packages.map(card).join('')}</div></section>`
+ return `<section><div class="packHead"><button class="heading" onclick="allPackages()">Туры ${icon('chevron-right')}</button><button onclick="focusComparison()">${icon('columns-2')} Сравнить</button></div><div class="rail">${packages.map(card).join('')}</div></section>`
 }
 function allPackages(){
  modal('review',topbar('Туры на Мальдивы')+`<div class="body"><small>Подборка из публикаций агентства. Даты и цены для примера.</small><button class="link" onclick="compareTours()">${icon('columns-2')} Сравнить два тура</button>${packages.map(resultRow).join('')}</div>`,'Туры')
@@ -1752,33 +1777,28 @@ function packageDetails(i){
  const d=items[i]
  modal('details',`<div class="tools">${closeButton()}${heart(i)}</div><div class="body">${gallery(d)}<div class="info"><h1>${d.name}</h1><small>${d.meta}</small><p>${d.desc}</p>
  ${perk('plane',d.flight)}${perk('ship','Трансферы по маршруту')}${perk('messages-square','Сопровождение команды')}
- <button class="link" onclick="compareTours(${i})">${icon('columns-2')} Сравнить с другим туром</button>
+ <button class="link" onclick="allPackages()">${icon('compass')} Все туры</button>
  <h3>Кто подберёт тур</h3><details><summary>${manager(d)}</summary><p>Менеджер проверит места и пересчитает поездку на ваши даты. ${d.post===1482?'Попросите полную программу группы и варианты перелёта.':'Укажите город вылета и возраст детей на момент поездки.'}</p></details>
  <p>${external('https://t.me/Maldives_Kingdom/'+d.post,'Публикация агентства')}</p><small>Демо · Снимки для иллюстрации. Цена из публикации, наличие не проверено.</small></div></div>
- <div class="action"><div><strong>${d.fare}</strong><small>${d.post===1482?d.basis:d.pax===3?'за гостя при поездке втроём':'за гостя при поездке вдвоём'}</small></div><button class="primary" onclick="askTour(${i})">На мои даты</button></div>`,d.name)
+ <div class="action"><div><strong>${d.fare}</strong><small>${d.post===1482?d.basis:d.pax===3?'за гостя при поездке втроём':'за гостя при поездке вдвоём'}</small></div><button class="primary" onclick="compareTours(${i})">Сравнить</button></div>`,d.name)
 }
-function compareTours(a=packages[0],b=packages.find(i=>i!==a)){
- const duo=[a,b],both=fn=>duo.map((i,pos)=>`<div>${fn(items[i],i,pos)}</div>`).join('')
- modal('review',topbar('Сравнить туры','allPackages()')+`<div class="body"><div class="duo">${both((d,i,k)=>img(d.photos[0])+`<select aria-label="Тур ${k+1}" onchange="compareTours(${k?a:'+this.value'},${k?'+this.value':b})">${packages.map(j=>`<option value="${j}" ${j===i?'selected':duo.includes(j)?'disabled':''}>${items[j].name}</option>`).join('')}</select>`)}
- ${['meta','fare','flight','desc'].map(k=>both(d=>k==='fare'?d.fare+' '+d.basis+(d.post===1482?'':' · '+guests(d.pax)):d[k])).join('')}${both((d,i)=>`<button class="primary" onclick="detail(${i})">Открыть</button>`)}</div></div>`,'Сравнение туров')
+function compareTours(a=packages[0],b=a===packages[2]?packages[0]:packages[2]){
+ const duo=[a,b]
+ const both=fn=>duo.map((i,k)=>'<div>'+fn(items[i],i,k)+'</div>').join('')
+ const row=(title,fn)=>'<h3>'+title+'</h3>'+both(fn)
+ const eats={1464:'Завтраки на Тодду, полный пансион на резорте',1482:'Завтраки и ужины, день на резорте',1514:'Всё включено',1494:'Полный пансион',1393:'Завтраки на Тодду, три приёма пищи на резорте'}
+ const route={1464:'7 ночей на Тодду, 2 в бунгало на резорте',1431:'5 ночей на Укулхасе, 4 на Тодду',1393:'7 ночей на Тодду, 3 на резорте'}
+ modal('review',topbar('Сравнение туров','allPackages()')+`<div class="body"><div class="duo">${both((d,i,k)=>img(d.photos[0])+`<label class="chooseTour"><b>${d.name} ⌄</b><select aria-label="Тур ${k+1}" onchange="compareTours(${k?a:'+this.value'},${k?'+this.value':b})">${packages.map(j=>`<option value="${j}" ${j===i?'selected':duo.includes(j)?'disabled':''}>${items[j].name}</option>`).join('')}</select></label><small>${d.meta}</small>`)}
+ ${row('Цена из публикации',d=>'<b>'+d.fare+'</b><small>'+(d.post===1482?'Двухместное размещение':'За человека · '+guests(d.pax))+'</small>')}
+ ${row('Где живём',d=>route[d.post]||d.desc)}
+ ${row('Питание',d=>eats[d.post]||'Завтраки')}
+ ${row('Перелёт',d=>d.flight)}
+ ${both((d,i)=>`<button class="primary" onclick="detail(${i})">Открыть</button>`)}</div><small>Демо. Это примеры на разные даты. Для точного сравнения нужен расчёт на одну и ту же компанию.</small></div>`,'Сравнение туров')
 }
-let brief=null
-function askTour(i,edit=false){
- const d=items[i]
- modal('review',topbar('Детали поездки','detail('+i+')')+`<form class="body inquiry" id="inquiry"><h2>${d.name}</h2><label>Когда хотите поехать?<input required maxlength="60" name="when" placeholder="Например, в марте на 9 ночей"></label><label>Город вылета<input name="city" maxlength="60" placeholder="Откуда летите?"></label><label>Взрослые<input name="adults" type="number" min="1" max="40" required></label><label>Дети<input name="kids" maxlength="60" placeholder="Возраст каждого ребёнка"></label>
- ${d.name.includes('Тодду')||d.post===1482?`<label class="optIn"><input name="extra" type="checkbox">${d.post===1482?'Помочь с билетами':'Узнать цену экскурсии «3 в 1»'}</label>`:''}
- <label>Пожелания<textarea name="notes" maxlength="500"></textarea></label><p>${manager(d)}</p><small>Без отправки. Наличие мест и итоговую стоимость проверяет менеджер.</small></form><div class="action"><button class="primary wide" form="inquiry">Посмотреть сообщение</button></div>`,'Запрос на тур')
- const f=$('#inquiry'),data=edit?brief:{when:d.dates,adults:d.pax}
- for(const [name,value] of Object.entries(data))if(f.elements[name]){if(name==='extra')f.elements[name].checked=!!value;else f.elements[name].value=value}
- f.onsubmit=e=>{
-  e.preventDefault();brief=Object.fromEntries(new FormData(f));brief.i=i
-  showDraft()
- }
-}
-function showDraft(){
- const r=brief,d=items[r.i]
- modal('review',topbar('Черновик','askTour('+r.i+',true)')+`<div class="body"><h3>${manager(d)}</h3><p class="bubble"></p><small>Демо · Сообщение не отправлено. Черновик доступен в «Поездках» до обновления страницы.</small><button class="link" onclick="askTour(${r.i},true)">Изменить</button></div><div class="action"><button class="primary wide" onclick="go(3)">К поездкам</button></div>`,'Сообщение')
- $('.bubble').textContent=['Здравствуйте! Сколько будет стоить «'+d.name+'» на всех?',r.when,r.city?'Вылет: '+r.city:'','Взрослых: '+r.adults+(r.kids?'. Возраст детей: '+r.kids:''),r.extra?(d.post===1482?'Нужна помощь с авиабилетами.':'Отдельно интересует экскурсия «3 в 1».'):'',r.notes,'https://t.me/Maldives_Kingdom/'+d.post].filter(Boolean).join('\n')
+function focusComparison(){
+ const savedTours=[...saved].filter(i=>items[i].pack)
+ const a=savedTours[0]??packages[0]
+ compareTours(a,savedTours[1]??(a===packages[2]?packages[0]:packages[2]))
 }
 function aboutDemo(){
  modal('review',topbar('О путеводителе')+`<div class="body"><h2>Kingdom of Maldives</h2><p>Независимый демонстрационный проект. Туры взяты из публикаций агентства. Остальные программы и тарифы служат примерами. Фотографии иллюстративные.</p><h3>Конфиденциальность</h3><p>Поездки, избранное и история поиска остаются в браузере. Сообщения и платежи не отправляются. Внешние ссылки открывают сторонние сервисы.</p><h3>Карта и фотографии</h3><p>© OpenStreetMap contributors. Оценки жилья приведены по Booking.com на момент подготовки. Ссылки открываются из карточки.</p><details><summary>Источники и лицензии</summary><pre id="credits"></pre></details></div>`,'О проекте')
@@ -1790,7 +1810,7 @@ function savedPage(){
  const ids=Array.from(saved).reverse(),sets=[['Туры',i=>items[i].pack],['Жильё',stay],['Экскурсии',tours],['Пляжи',i=>i===6||i===7]].map(([label,fn])=>[label,ids.filter(fn)]).filter(([,a])=>a.length)
  const picked=sets.find(([k])=>k===savedKind)
  if(!picked)savedKind=''
- if(sets.length<2)return grid(ids)
+ if(sets.length<2)return (ids.filter(i=>items[i].pack).length>=2?'<button class="link" onclick="focusComparison()">Сравнить сохранённые туры</button>':'')+grid(ids)
  return '<div class="wishList">'+sets.map(([label,subset])=>`<button aria-pressed="${label===savedKind}" onclick="savedKind=savedKind==='${label}'?'':'${label}';render()"><div>${subset.slice(0,3).map(i=>img(items[i].photos[0])).join('')}</div><b>${label}</b><small>${subset.length} ${plural(subset.length,['место','места','мест'])}</small></button>`).join('')+'</div>'+grid(picked?picked[1]:ids)
 }
 
@@ -1884,7 +1904,7 @@ function empty(title,body,ico){return `<div class="empty">${icon(ico)}<h2>${titl
 function render(){
  screenBox.className=tab===1?'mapping':''
  if(tab===1){drawMap();return}
- screenBox.innerHTML=tab===0?home():`<section class="page"><h1>${navItems[tab][1]}</h1>${tab===2?(saved.size?savedPage():empty('Сохраните любимые места','Нажмите на сердце рядом с фото. Здесь можно будет сравнить варианты.','heart')):((brief?'<button class="link" onclick="showDraft()">Открыть запрос на тур</button>':'')+tripPage())}</section>${footer}`
+ screenBox.innerHTML=tab===0?home():`<section class="page"><h1>${navItems[tab][1]}</h1>${tab===2?(saved.size?savedPage():empty('Сохраните любимые места','Нажмите на сердце рядом с фото. Здесь можно будет сравнить варианты.','heart')):tripPage()}</section>${footer}`
  refresh();moveIndicator(false)
 }
 function go(n){
@@ -1895,9 +1915,11 @@ function go(n){
  if(n===0&&tab===0){cat=0;screenBox.scrollTop=0}
  if(tab===0)lastY=screenBox.scrollTop
  if(tab===1)resetMap()
+ const direction=Math.sign(n-tab)
  tab=n;dock.style.setProperty('--pos',n)
  $$('button',dock).forEach((b,i)=>b.setAttribute('aria-current',tab===i?'page':'false'))
  render();screenBox.scrollTop=tab===0?lastY:0
+ if(direction&&!reduce.matches)screenBox.animate([{opacity:.32,transform:'translate3d('+direction*44+'px,0,0)'},{opacity:1,transform:'none'}],{duration:340,easing:motionEase})
 }
 function setupDock(){
  dock.innerHTML=`<div class="pill"></div>`+navItems.map(([ic,t],i)=>`<button aria-current="${!i?'page':'false'}" onclick="go(${i})">${icon(ic)}${t}</button>`).join('')
@@ -2010,7 +2032,7 @@ function paintAtlas(){
  const pitch=path(geo.stadium),streets=geo.roads.map(road=>path(road,false))
  const streetNetwork=new Path2D()
  streets.forEach(street=>streetNetwork.addPath(street))
- const width=j=>[67,68,69].includes(j)?10:7
+ const width=j=>[67,68,69].includes(j)?7:6
  function clearOfRoads(x,y,r){
    c.lineWidth=2*r+12
    return !c.isPointInStroke(streetNetwork,x,y)
@@ -2097,7 +2119,7 @@ function paintAtlas(){
    const outline=path(ring)
    roofs.save();roofs.translate(1.3,3);roofs.fillStyle='#37464473';roofs.fill(outline);roofs.restore()
    roofs.fillStyle=palette[Math.floor(rnd()*palette.length)]
-   roofs.fill(outline)
+   roofs.fill(outline);roofs.strokeStyle=roofs.fillStyle;roofs.lineWidth=2;roofs.stroke(outline)
    roofs.save();roofs.clip(outline);roofs.translate(-1,-1.7)
    roofs.strokeStyle='#65402e40';roofs.lineWidth=3.6;roofs.stroke(outline);roofs.restore()
  }
@@ -2138,11 +2160,11 @@ function paintAtlas(){
  let edge=geo.coast.map(xy)
  for(let i=1;i<edge.length;i++){
   const [x,y]=edge[i-1],[a,b]=edge[i]
-  for(let n=0;n<Math.hypot(x-a,y-b)/13;n++){
-    let t=rnd(),px=(x+(a-x)*t)*(.88+.08*rnd()),py=(y+(b-y)*t)*(.88+.08*rnd())
+  for(let n=0;n<Math.hypot(x-a,y-b)/7;n++){
+    let t=rnd(),px=(x+(a-x)*t)*(.93+.042*rnd()),py=(y+(b-y)*t)*(.93+.042*rnd())
     if(!c.isPointInPath(coast,px*s+1500,py*s+1320)||c.isPointInPath(town,px*s+1500,py*s+1320))continue
-    const radius=14+rnd()*14
-    if(!clearOfRoads(px*s+1500,py*s+1320,radius*1.35))continue
+    const radius=11+rnd()*10
+    if(!clearOfRoads(px*s+1500,py*s+1320,radius*.95))continue
     tree(px,py,14);palm(px,py,radius)
   }
  }
@@ -2225,7 +2247,7 @@ function placePins(){
  $('#land').style.transform=`translate3d(${cx}px,${cy}px,0) scale(${z})`
  let visible=indices()
  if(kind<1&&zoom<1.38&&point<0)visible=[2,3,4,15,5,0,8,6,9,11]
- if(point===15)visible=[15]
+ if(point===15)visible=[15,...visible.filter(j=>j!==15&&Math.hypot(loc[j][0]-loc[15][0],loc[j][1]-loc[15][1])*z>115)]
  else if(point!==-1)visible=[point,...visible.filter(j=>j!==point)]
  const boxes=[],labelsShown=[]
  const topLimit=$('.maphead').offsetTop+64
@@ -2238,7 +2260,7 @@ function placePins(){
   const north=j===15&&point===j
   const x=cx+(loc[j][0]+(north?18:0))*z,y=cy+(loc[j][1]-(north?48:0))*z
   const spacing=zoom<1.38?37:41
-  const allowed=y>topLimit+29&&y<bottomLimit&&x>17&&x<w-17&&visible.includes(j)&&!boxes.some(([a,b])=>Math.abs(a-x)<spacing&&Math.abs(b-y)<spacing)
+  const allowed=!(x>w-75&&y<topLimit+135)&&y>topLimit+29&&y<bottomLimit&&x>17&&x<w-17&&visible.includes(j)&&!boxes.some(([a,b])=>Math.abs(a-x)<spacing&&Math.abs(b-y)<spacing)
   el.hidden=!allowed
   if(!allowed)continue
   boxes.push([x,y])
@@ -2254,8 +2276,8 @@ function placePins(){
  }
 }
 function selectPin(j){
- fly();point=j;zoom=Math.max(j===15?4.5:2.35,zoom)
- tx=-loc[j][0]*zoom*unitScale;ty=-loc[j][1]*zoom*unitScale-27
+ fly();point=j;zoom=j===15?Math.min(5,1.35/unitScale):Math.max(2.35,zoom)
+ tx=-loc[j][0]*zoom*unitScale;ty=-loc[j][1]*zoom*unitScale-(j===15?Math.min(66,screenBox.clientHeight*.068):27)
  drawer=1;mapInfo();placePins()
 }
 function scaleAt(n,x=centerX,y=centerY){
@@ -2429,7 +2451,7 @@ function prepareDock(){
  }
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(paint)}}
  const glassLens=lensLib.createGlass(c,{fit:true,clip:true,radius:33,refraction:11,bezel:.38,chroma:.08,specular:.6,blur:2.6})
- screenBox.addEventListener('scroll',schedule,true)
+ screenBox.addEventListener('scroll',e=>{if(e.target===screenBox||e.target.classList.contains('rail'))schedule()},true)
  screenBox.addEventListener('load',schedule,true)
  new MutationObserver(schedule).observe(screenBox,{childList:true})
  window.addEventListener('resize',schedule);schedule()
@@ -2439,6 +2461,7 @@ document.fonts.ready.then(()=>moveIndicator(false))
 window.addEventListener('load',()=>{
  const i=packages.find(n=>'#'+items[n].post===location.hash)
  if(location.hash==='#island')showMap()
+ else if(location.hash==='#compare')compareTours()
  else if(i!=null)detail(i)
  else if(location.hash==='#1508')detail(0)
 })
