@@ -1705,6 +1705,16 @@ dialog.sheetBase.configure{z-index:31;box-shadow:0 0 0 100vmax #09111952}
 
 #results .match:focus-visible{background:#edf5f6;outline-offset:-2px;border-radius:12px}
 .slide:has(img[data-failed]):after{display:block;position:absolute;content:'Фото недоступно';inset:auto 12px 25px auto;background:#163246cc;color:white;font-size:12px;padding:5px 9px;border-radius:20px}
+
+.currencyPicker{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:44px;pointer-events:auto;font:500 13px/1 -apple-system,Arial,sans-serif;letter-spacing:0;color:#233e53}
+.currencyPicker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+.currencyPicker:focus-within{outline:2px solid #296482;outline-offset:1px;border-radius:12px}
+.brand .currencyPicker svg,footer .currencyPicker svg{width:14px;height:14px}
+.mast>.demoMark{position:absolute;top:calc(100% + 12px);left:12px;pointer-events:auto;background:#ffffffdf;color:#19394f;font-size:12px;border-radius:30px;padding:6px 11px}
+.mast .brand{gap:7px}
+@media(max-width:365px){.mast .brand{gap:4px;font-size:17px}.brand .currencyPicker{font-size:12px}}
+@media(min-width:700px) and (max-width:885px){.mast .brand{font-size:20px}.browseIntro .tripFields{width:300px}}
+@media(max-width:365px){.action #amount strong,.action #summary strong{font-size:18px}}
 </style><link rel="preload" as="image" href="media/palms.jpg?v=e8aead0d7e"></head><body>
 <div id="shell"><main id="screen"></main><nav aria-label="Основное меню"></nav></div>
 <dialog id="panel" aria-label="Подробности"></dialog>
@@ -1763,7 +1773,18 @@ const pinInfo=['Жильё','Жильё','Пляж','Пляж','Порт','Ре�
 const pinIcons=['bed-double','bed-double','umbrella','umbrella','anchor','utensils','waves','utensils','coffee','coffee','utensils','cross','landmark','bed-double','bed-double']
 const hours=items.map((item,i)=>item.start??['06:30','12:00','16:30'][i])
 const tours=i=>excursionIds.includes(i),stay=i=>(i>=3&&i<6)||items[i]?.hotel===true||items[i]?.guide===true
-const money=n=>n.toLocaleString('ru')+' $'
+// The plan and existing browser data use USD. Convert only at the UI boundary.
+const dollarInRubles=82.7624
+let currency=readList('currency')[0]==='RUB'?'RUB':'USD'
+const currencySign=()=>currency==='RUB'?'₽':'$'
+const currencyName=()=>currency==='RUB'?'рублях':'долларах'
+const displayValue=usd=>currency==='RUB'?Math.round(usd*dollarInRubles):Math.round(usd*100)/100
+const money=usd=>displayValue(usd).toLocaleString('ru')+' '+currencySign()
+const inputValue=usd=>usd?String(displayValue(usd)).replace('.',','):''
+const inputUSD=raw=>currency==='RUB'?Math.min(9999999,Number(raw)/dollarInRubles):Number(raw.replace(',','.'))
+const validAmount=raw=>currency==='RUB'?/^\d{1,9}$/.test(raw)&&Number(raw)<=displayValue(9999999):/^\d{1,7}(?:[.,]\d{1,2})?$/.test(raw)&&inputUSD(raw)<=9999999
+const budgetCap=usd=>!usd?Infinity:currency==='RUB'?(displayValue(usd)+.499999)/dollarInRubles:displayValue(usd)
+
 const meta=i=>stay(i)?stayTime(i)+' · до '+items[i].max+' гостей':items[i].meta
 const price=i=>stay(i)?'от '+money(items[i].price):money(items[i].price)
 const unit=i=>stay(i)?' за ночь':' с человека'
@@ -2104,7 +2125,7 @@ function planner(n){
  `<button class="findPlace" onclick="directSearch()">${icon('search')} Место, отель или экскурсия</button>
  <div class="choices">${[0,2,1].map((pic,j)=>`<button aria-pressed="${s.type===j}" onclick="choosePlanType(${j})"><i class="isleArt" style="--idx:${pic}"></i>${choiceNames[j]}</button>`).join('')}</div>`,
  '',counter('Гости','a',s.a,1,s.type===2?15:4,'groupCount')+'<small>'+ (s.type===2?'До 15 гостей на экскурсию. ':'Подбираем один номер до 4 гостей. ')+'Считаем по взрослому тарифу. Для экскурсии к мантам детский тариф можно выбрать отдельно.</small>',
- `<label class="cash">До <input id="budget" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Бюджет в долларах" aria-describedby="budget-error" placeholder="Сумма" oninput="setBudget(this)"> $</label><small id="budget-share"></small><small id="budget-error" class="planError" role="status"></small><div class="suggest">${[300,500,800,0].map(v=>`<button data-budget="${v}" onclick="chooseBudget(${v})" aria-pressed="${!s.budgetError&&v===s.limit}">${v?money(v):'Любой'}</button>`).join('')}</div><small>Перелёт, питание и трансфер до Тодду считаются отдельно.</small>`
+ `<label class="cash">До <input id="budget" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Бюджет в ${currencyName()}" aria-describedby="budget-error" placeholder="Сумма" oninput="setBudget(this)"> ${currencySign()}</label><small id="budget-share"></small><small id="budget-error" class="planError" role="status"></small><div class="suggest">${[300,500,800,0].map(v=>`<button data-budget="${v}" onclick="chooseBudget(${v})" aria-pressed="${!s.budgetError&&displayValue(v)===displayValue(s.limit)}">${v?money(v):'Любой'}</button>`).join('')}</div><small>Перелёт, питание и трансфер до Тодду считаются отдельно.</small>`
  ][n]
  modal('wizard',topbar('Отдых на Тодду')+`<div class="body">${captions.map((t,i)=>`<div class="fold ${n===i?'open':''}">${n===i?`<h2>${t}</h2>${open}`:`<button onclick="${i===1?'openCalendar(true)':'planner('+i+')'}"><span>${t}</span><b>${summaries[i]}</b></button>`}</div>`).join('')}</div><div class="action"><button class="under" onclick="planIsland(true)">Сбросить</button><button class="primary" onclick="propose()">${icon('search')} Подобрать</button></div>`,'Подбор поездки')
  if(n===3)bindBudget()
@@ -2128,7 +2149,7 @@ function scheduleBudgetView(){
 }
 function bindBudget(){
  const input=$('#budget')
- input.value=spec.budgetText??String(spec.limit||'')
+ input.value=spec.budgetText??inputValue(spec.limit)
  markBudget(input)
  // Text + inputmode keeps the iPhone keypad, but allows setting an insertion
  // point after an existing amount. Later taps can still edit the middle.
@@ -2146,16 +2167,16 @@ function bindBudget(){
 function setBudget(input){
  spec.budgetText=input.value
  const raw=input.value.replace(/\s/g,'')
- spec.budgetError=!!raw&&(!/^\d{1,7}$/.test(raw)||Number(raw)<1)
- spec.limit=spec.budgetError?0:Number(raw)
+ spec.budgetError=!!raw&&(!validAmount(raw)||inputUSD(raw)<=0)
+ spec.limit=spec.budgetError?0:inputUSD(raw)
  markBudget(input)
  scheduleBudgetView()
 }
 function markBudget(input){
  input.setAttribute('aria-invalid',String(spec.budgetError))
- $('#budget-error').textContent=spec.budgetError?'Введите целую сумму от 1 до 9 999 999 $.':''
- valueChange($('#budget-share'),spec.limit&&spec.a>1?money(Math.round(spec.limit/spec.a*100)/100)+' на гостя · '+guests(spec.a):'')
- $$('[data-budget]',panel).forEach(b=>b.setAttribute('aria-pressed',String(!spec.budgetError&&Number(b.dataset.budget)===spec.limit)))
+ $('#budget-error').textContent=spec.budgetError?'Введите положительную сумму до '+money(9999999):''
+ valueChange($('#budget-share'),spec.limit&&spec.a>1?money(spec.limit/spec.a)+' на гостя · '+guests(spec.a):'')
+ $$('[data-budget]',panel).forEach(b=>b.setAttribute('aria-pressed',String(!spec.budgetError&&displayValue(Number(b.dataset.budget))===displayValue(spec.limit))))
  const rates=(spec.type===2?availableTours():fittingRooms()).filter(hasRate).map(i=>entryCost(makeEntry(i)))
  let guide=$('#minimum-rate',panel)
  if(!guide){
@@ -2164,7 +2185,7 @@ function markBudget(input){
   $('.suggest',panel).after(guide)
  }
  const min=Math.min(...rates)
- const short=spec.limit&&spec.limit<min
+ const short=spec.limit&&budgetCap(spec.limit)<min
  guide.hidden=!rates.length||spec.budgetError
  if(!guide.hidden){
   const label=spec.type===2?'Экскурсия':('Жильё на '+lengthText(spec))
@@ -2173,7 +2194,7 @@ function markBudget(input){
 }
 function chooseBudget(value){
  const input=$('#budget')
- input.value=value||''
+ input.value=inputValue(value)
  setBudget(input)
 }
 function choosePlanType(type){
@@ -2215,7 +2236,7 @@ function rescheduleTour(i,date){
 }
 
 function propose(){
- const s=spec,cap=s.limit||Infinity
+ const s=spec,cap=budgetCap(s.limit)
  if(s.budgetError){if(stepNo!==3)planner(3);$('#budget').focus();return}
  if(dateError(s,true)){openCalendar(true);return}
  // Keep the user's edited list when returning from the budget field. If it
@@ -2238,7 +2259,7 @@ function propose(){
 }
 const sum=a=>a.reduce((s,x)=>s+(entryCost(x)??0),0)
 function offer(update=false){
- const s=spec,spent=sum(proposal),available=s.limit||Infinity
+ const s=spec,spent=sum(proposal),available=budgetCap(s.limit)
  const rooms=fittingRooms()
  const chosen=proposal.find(x=>stay(x.i))
  const noRoom=s.type!==2&&!chosen
@@ -2253,7 +2274,7 @@ function offer(update=false){
   const present=s.dayOnly&&plan.some(x=>x.i===i&&x.date===s.date)
   const fits=rate!==null&&spent+rate<=available
   const sameDay=pick&&sharedTourDay(proposal,pick.date)
-  const reason=present?'Уже в поездке':rate===null?'Цена уточняется':!pick&&!fits?'Сверх бюджета на '+money(spent+rate-available):''
+  const reason=present?'Уже в поездке':rate===null?'Цена уточняется':!pick&&!fits?'Сверх бюджета на '+money(spent+rate-s.limit):''
   return `<div class="tourOption"><button class="opt" data-option="${i}" aria-pressed="${!!pick}" onclick="tourPick(${i})" ${present||!pick&&!fits?'disabled':''}>${itemThumb(i)}<div><b>${items[i].name}</b><small>${items[i].time}</small><strong>${estimate(entry)}</strong>${rate===null?'':`<small>${price(i)} × ${guests(entry.a)}</small>`}${reason?`<small>${reason}</small>`:''}</div>${icon(pick?'check-circle-2':'plus-circle')}</button>
   ${pick?`<div class="tourPlan">${tourDayChoice(i,pick)}${sameDay?'<small>Согласуйте время экскурсий</small>':''}</div>`:''}</div>`
  }
@@ -2266,14 +2287,14 @@ function offer(update=false){
  const focus=update?document.activeElement?.dataset.option:null
  const dateFocus=update?document.activeElement?.dataset.dateOption:null
  modal('offer',topbar('Ваш маршрут','planner(0)')+`<div class="body"><h2>${spanDate(s)} · ${guests(s.a)}</h2><button class="edit" onclick="planner(3)">${s.limit?'Бюджет до '+money(s.limit):'Задать бюджет'}</button>
- ${s.limit?`<small class="offerBalance ${spent>available?'planError':''}">${spent>available?'Превышение на '+money(spent-available):'Осталось по бюджету '+money(available-spent)}</small>`:''}
+ ${s.limit?`<small class="offerBalance ${spent>available?'planError':''}">${spent>available?'Превышение на '+money(spent-s.limit):'Осталось по бюджету '+money(Math.max(0,s.limit-spent))}</small>`:''}
  ${noRoom?`<p class="planError">${unaffordable?'Минимальная стоимость проживания '+money(Math.min(...roomRates))+'. Измените бюджет или даты.':roomRates.length?'Выберите подходящий номер.':rooms.length?'Для подходящего жилья пока нет расчётных цен.':'В каталоге нет жилья для этого числа гостей.'}</p>`:''}
  ${noTours?`<p class="planError">Экскурсии на всех от ${money(Math.min(...tourRates))}. Измените бюджет или число гостей.</p>`:''}
  ${s.type===0?`<div class="offerLinks"><button onclick="jumpOffer('rooms')">${icon('bed-double')} Жильё ${icon('chevron-down')}</button><button onclick="jumpOffer('tours')">${icon('waves')} Экскурсии ${icon('chevron-down')}</button></div>`:''}
  ${s.type===2?'':`<h3 id="offer-rooms" tabindex="-1">Где остановиться</h3>${rooms.map(oneRoom).join('')}`}
  ${s.type===1?'':`<h3 id="offer-tours" tabindex="-1">Чем заняться</h3><small>Выберите экскурсии${nights(s)>1?' и даты':''}. Время согласуйте с организатором.</small>${availableTours().map(oneTour).join('')}`}
  <small>Предварительная стоимость на всех. Доступность мест уточняет организатор.</small></div>
- <div class="action"><b aria-live="polite">${spent>available?'Сверх бюджета на '+money(spent-available):proposal.length?(chosen?'от ':'≈ ')+money(spent):'Выберите варианты'}</b><button class="primary" onclick="${ready?'acceptOffer()':'planner(3)'}" ${!ready&&!revise?'disabled':''}>${ready?'В поездки':revise?'Изменить':'В поездки'}</button></div>`,'Ваш маршрут')
+ <div class="action"><b aria-live="polite">${spent>available?'Сверх бюджета на '+money(spent-s.limit):proposal.length?(chosen?'от ':'≈ ')+money(spent):'Выберите варианты'}</b><button class="primary" onclick="${ready?'acceptOffer()':'planner(3)'}" ${!ready&&!revise?'disabled':''}>${ready?'В поездки':revise?'Изменить':'В поездки'}</button></div>`,'Ваш маршрут')
  if(update){
   $('.body',panel).scrollTop=scroll
   if(focus!=null)$('[data-option="'+focus+'"]',panel)?.focus({preventScroll:true})
@@ -2290,7 +2311,7 @@ function jumpOffer(section){
  target.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'})
 }
 function replaceRoom(i){
- const room=makeEntry(i),limit=spec.limit||Infinity
+ const room=makeEntry(i),limit=budgetCap(spec.limit)
  if(!hasRate(i)||entryCost(room)>limit)return
  spec.edited=true
  proposal=[room,...proposal.filter(x=>tours(x.i))]
@@ -2301,7 +2322,7 @@ function tourPick(i){
  spec.edited=true
  if(proposal.some(v=>v.i===i))proposal=proposal.filter(v=>v.i!==i)
  else{
-  if(!hasRate(i)||sum(proposal)+entryCost(makeEntry(i))>(spec.limit||Infinity))return
+  if(!hasRate(i)||sum(proposal)+entryCost(makeEntry(i))>(budgetCap(spec.limit)))return
   // Suggest quieter days first. No daily quota: dates can be changed individually.
   const days=Array.from({length:nights(spec)},(_,offset)=>({
    offset,count:proposal.filter(v=>tours(v.i)&&v.date===shift(spec.date,offset)).length
@@ -2312,7 +2333,7 @@ function tourPick(i){
  offer(true)
 }
 function acceptOffer(decision){
- if(mode!=='offer'||!proposal.length||sum(proposal)>(spec.limit||Infinity))return
+ if(mode!=='offer'||!proposal.length||sum(proposal)>(budgetCap(spec.limit)))return
  if(dateError(spec,true)){openCalendar(true);return}
  const room=proposal.find(x=>stay(x.i))
  if(spec.type!==2&&!room)return
@@ -2661,14 +2682,14 @@ function tripTotal(title){
 function readTripBudget(){
  try{
   const amount=Number(localStorage.getItem('kingdom3.tripBudget'))
-  return Number.isInteger(amount)&&amount>0&&amount<=9999999?amount:0
+  return Number.isFinite(amount)&&amount>0&&amount<=9999999?amount:0
  }catch{return 0}
 }
 const costLabels=['Перелёт','Трансфер','Питание']
 // Later scripts register additional hotels and rehydrate plan with their IDs.
 const hasStoredTrip=readList('plan').length>0
 const storedCosts=readList('extras')
-let tripExtras=costLabels.map((_,j)=>hasStoredTrip&&Number.isInteger(storedCosts[j])&&storedCosts[j]>=0&&storedCosts[j]<=9999999?storedCosts[j]:0)
+let tripExtras=costLabels.map((_,j)=>hasStoredTrip&&Number.isFinite(storedCosts[j])&&storedCosts[j]>=0&&storedCosts[j]<=9999999?storedCosts[j]:0)
 const extraTotal=()=>tripExtras.reduce((a,b)=>a+b,0)
 const tripAmount=()=>sum(plan)+extraTotal()
 let tripBudget=hasStoredTrip?readTripBudget():0
@@ -2682,7 +2703,7 @@ function saveTripBudget(amount,extras=tripExtras){
 }
 function budgetBalance(){
  if(!tripBudget)return ''
- const balance=tripBudget-tripAmount()
+ const balance=displayValue(tripBudget)===displayValue(tripAmount())?0:tripBudget-tripAmount()
  const unknown=plan.some(x=>entryCost(x)===null)
  return `<div class="tripBalance ${balance<0?'over':''}"><span>${balance<0?'Превышение бюджета':unknown?'Остаток по известным ценам':'Осталось по бюджету'}<small>Из ${money(tripBudget)}</small></span><b>${money(Math.abs(balance))}</b></div>`
 }
@@ -2691,16 +2712,17 @@ function budgetDraft(form){
  let invalid
  const [budget,...extras]=fields.map(input=>{
   const raw=input.value.replace(/\s/g,'')
-  const error=!!raw&&!/^\d{1,7}$/.test(raw)
+  const error=!!raw&&!validAmount(raw)
   if(error&&!invalid)invalid=input
   input.setAttribute('aria-invalid',String(error))
-  return Number(raw)
+  const original=[tripBudget,...tripExtras][fields.indexOf(input)]
+  return raw===inputValue(original)?original:inputUSD(raw)
  })
- $('#trip-budget-error',form).textContent=invalid?'Введите целую сумму до 9 999 999 $.':''
+ $('#trip-budget-error',form).textContent=invalid?'Введите сумму от нуля до '+money(9999999):''
  const total=extras.reduce((a,b)=>a+b,sum(plan))
  const preview=$('.costPreview',form)
- preview.classList.toggle('over',budget>0&&total>budget)
- valueChange(preview,invalid?'':budget?(total>budget?'Превышение на ':'Останется ')+money(Math.abs(budget-total)):'Итого '+money(total))
+ preview.classList.toggle('over',budget>0&&total>budgetCap(budget))
+ valueChange(preview,invalid?'':budget?(total>budgetCap(budget)?'Превышение на ':'Останется ')+money(Math.abs(budget-total)):'Итого '+money(total))
  return {budget,extras,invalid}
 }
 function updateTripBudget(form){
@@ -2864,9 +2886,9 @@ function reviewTrip(){
  ${tripExpenses()}
  <details class="tripBudgetEditor"><summary>Бюджет и другие расходы ${icon('chevron-down')}</summary>
  <form oninput="budgetDraft(this)" onsubmit="event.preventDefault();updateTripBudget(this)">
- <small>Укажите общие суммы в долларах за всю поездку. Пустое поле не учитывается.</small>
- <label class="cash"><span>Бюджет</span><input id="trip-budget" aria-label="Бюджет на выбранные позиции в долларах" aria-describedby="trip-budget-error" inputmode="numeric" enterkeyhint="done" onfocus="scheduleBudgetView()" value="${tripBudget||''}" placeholder="Любой"> $</label>
- ${costLabels.map((title,j)=>`<label class="cash"><span>${title}</span><input aria-label="${title} в долларах" aria-describedby="trip-budget-error" inputmode="numeric" enterkeyhint="done" onfocus="scheduleBudgetView()" value="${tripExtras[j]||''}" placeholder="0" autocomplete="off"> $</label>`).join('')}
+ <small>Укажите общие суммы в ${currencyName()} за всю поездку. Пустое поле не учитывается.</small>
+ <label class="cash"><span>Бюджет</span><input id="trip-budget" aria-label="Бюджет на выбранные позиции в ${currencyName()}" aria-describedby="trip-budget-error" inputmode="numeric" enterkeyhint="done" onfocus="scheduleBudgetView()" value="${inputValue(tripBudget)}" placeholder="Любой"> ${currencySign()}</label>
+ ${costLabels.map((title,j)=>`<label class="cash"><span>${title}</span><input aria-label="${title} в ${currencyName()}" aria-describedby="trip-budget-error" inputmode="numeric" enterkeyhint="done" onfocus="scheduleBudgetView()" value="${inputValue(tripExtras[j])}" placeholder="0" autocomplete="off"> ${currencySign()}</label>`).join('')}
  <div class="costPreview" aria-live="polite"></div><small id="trip-budget-error" class="planError" role="status"></small><div class="tripBudgetActions"><button type="button" class="under" onclick="dismissTripBudget()">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form></details>
  <small class="tripCostHint">${extraTotal()?'В сумму входят указанные вами расходы.':'Добавьте к расчёту перелёт, трансфер и питание.'}</small>
  ${conflicts?'<p class="tripSchedule">Проверьте даты и пересечения проживания.</p>':''}
@@ -2926,22 +2948,36 @@ const lodgings={
  4:{perks:[['users','До трёх гостей в номере'],['footprints','Около шести минут до пляжа']]},
  5:{score:'9,0',reviews:172,slug:'relax-residence-thoddoo-maldives',perks:[['waves','Снаряжение для снорклинга по запросу'],['wifi','Wi-Fi'],['footprints','Семь минут до пляжа']]}
 }
-const dollarInRubles=82.7624 // CBR 23 December 2026. A dated reference, never a live quote.
-let tourCurrency=readList('currency')[0]==='USD'?'USD':'RUB'
-function tourMoney(d,currency=tourCurrency){
+function tourMoney(d){
  const usd=d.fare.includes('$')
  if((currency==='USD')===usd)return d.fare
  const value=Number(d.fare.replace(/[^0-9]/g,''))*(usd?dollarInRubles:1/dollarInRubles)
  return '≈ '+Math.round(value).toLocaleString('ru')+(usd?' ₽':' $')
 }
-function switchCurrency(currency,a,b){
- tourCurrency=currency
- try{localStorage.setItem('kingdom3.currency',JSON.stringify([currency]))}catch{}
- compareTours(a,b)
- $$('main .card').forEach(el=>{
-  const d=items[+el.dataset.photoCard]
-  if(d.pack&&$('.rate b',el))$('.rate b',el).textContent=tourMoney(d)
- })
+function currencyPicker(){
+ return `<label class="currencyPicker"><span>${currency}</span>${icon('chevron-down')}<select aria-label="Валюта всех цен" onchange="switchCurrency(this.value)">
+ ${['USD','RUB'].map(code=>`<option value="${code}" ${currency===code?'selected':''}>${code==='RUB'?'Рубли':'Доллары США'}</option>`).join('')}</select></label>`
+}
+function switchCurrency(code,a,b){
+ if(!['USD','RUB'].includes(code)||currency===code)return
+ currency=code
+ try{localStorage.setItem('kingdom3.currency',JSON.stringify([code]))}catch{}
+ if(spec){
+  spec.budgetText=inputValue(spec.limit)
+  spec.budgetError=false
+ }
+ const y=screenBox.scrollTop
+ if(tab===0)rememberRails()
+ if(tab!==1)render()
+ if(tab===0)restoreRails()
+ screenBox.scrollTop=y
+ if(a!=null){
+  compareTours(a,b)
+  $('.compareSettings [aria-pressed=true]',panel)?.focus({preventScroll:true})
+ }else{
+  $('.currencyPicker select',screenBox)?.focus({preventScroll:true})
+  notify('Все цены в '+currencyName()+' · Курс на 23.12.2026')
+ }
 }
 const external=(url,label)=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${label} ↗</a>`
 const perk=(ic,text)=>`<div class="perk">${icon(ic)}<span>${text}</span></div>`
@@ -3026,7 +3062,7 @@ function packageDetails(i){
  const d=items[i]
  modal('details',`<div class="tools">${closeButton()}${heart(i)}</div><div class="body">${gallery(d)}<div class="info"><h1>${d.name}</h1><small>${d.meta} · Архив</small>${d.post===1482?'<p>Расду, рыбалка, снорклинг с мантами и день на Ellaidhoo.</p>':''}${itinerary(d)}
  ${d.name.includes('Тодду')?'<button class="link" onclick="openRelated(sunnyId)">'+icon('map')+' Гид по Тодду · Sunny Beach</button>':''}<section class="tourPart"><h3>Об этом предложении</h3><small>Это цена из архива Kingdom. На другие даты стоимость и наличие мест могут отличаться.</small>
-  <p>${external('https://t.me/Maldives_Kingdom/'+d.post,'Публикация агентства')} · ${d.fare}${d.fare===tourMoney(d)?'':' (пересчёт по курсу ЦБ на 23.12.2026)'}</p><small>Снимки для иллюстрации. Наличие мест уточняйте у агентства.</small></section></div></div>
+  <p>${external('https://t.me/Maldives_Kingdom/'+d.post,'Публикация агентства')} · ${tourMoney(d)}${d.fare===tourMoney(d)?'':' (пересчёт по курсу ЦБ на 23.12.2026)'}</p><small>Снимки для иллюстрации. Наличие мест уточняйте у агентства.</small></section></div></div>
  <div class="action"><div><strong>${tourMoney(d)}</strong><small>${d.post===1482?d.basis:d.pax===3?'за гостя при поездке втроём':'за гостя при поездке вдвоём'}</small></div><button class="primary" onclick="compareTours(${i})">Сравнить</button></div>`,d.name)
 }
 let comparisonOrigin=null
@@ -3037,18 +3073,18 @@ function compareTours(a=packages[0],b=a===packages[2]?packages[0]:packages[2]){
  detailReturn=null;comparisonOrigin=null;originCard=null;relatedStack.length=0;backQuery=null
  const both=fn=>duo.map((i,k)=>'<div>'+fn(items[i],i,k)+'</div>').join('')
  const row=(title,fn)=>'<h3>'+title+'</h3>'+both(fn)
- modal('review',topbar('Сравнение туров','allPackages()')+`<div class="body"><div class="compareSettings"><small>Цены из архива</small><div>${['RUB','USD'].map(c=>`<button aria-pressed="${c===tourCurrency}" onclick="switchCurrency('${c}',${a},${b})">${c==='RUB'?'Рубли':'Доллары'}</button>`).join('')}</div></div><div class="duo">${both((d,i,k)=>img(d.photos[0])+`<label class="chooseTour"><b>${d.name}</b><select data-current="${i}" aria-label="Тур ${k+1}" onchange="compareTours(${k?a:'+this.value'},${k?'+this.value':b})">${packages.map(j=>`<option value="${j}" ${j===i?'selected':duo.includes(j)?'disabled':''}>${items[j].name}</option>`).join('')}</select></label><small>${d.meta}</small>`)}
+ modal('review',topbar('Сравнение туров','allPackages()')+`<div class="body"><div class="compareSettings"><small>Валюта всех цен</small><div>${['RUB','USD'].map(c=>`<button aria-pressed="${c===currency}" onclick="switchCurrency('${c}',${a},${b})">${c==='RUB'?'Рубли':'Доллары'}</button>`).join('')}</div></div><div class="duo">${both((d,i,k)=>img(d.photos[0])+`<label class="chooseTour"><b>${d.name}</b><select data-current="${i}" aria-label="Тур ${k+1}" onchange="compareTours(${k?a:'+this.value'},${k?'+this.value':b})">${packages.map(j=>`<option value="${j}" ${j===i?'selected':duo.includes(j)?'disabled':''}>${items[j].name}</option>`).join('')}</select></label><small>${d.meta}</small>`)}
  ${row('Стоимость тура',d=>'<b class="tourFare">'+tourMoney(d)+'</b><small>'+(d.post===1482?'Без перелёта. Уточните состав группы':'За человека при поездке '+(d.pax===3?'втроём':'вдвоём'))+'</small>')}
  ${row('За ночь в составе тура',d=>{
   const value=Number(tourMoney(d).replace(/[^0-9]/g,''))/d.nights
-  return '≈ '+Math.round(value).toLocaleString('ru')+(tourCurrency==='USD'?' $':' ₽')+'<small>'+(d.post===1482?'Без билетов':'С перелётом')+'</small>'
+  return '≈ '+Math.round(value).toLocaleString('ru')+(currency==='USD'?' $':' ₽')+'<small>'+(d.post===1482?'Без билетов':'С перелётом')+'</small>'
  })}
  ${row('Где живём',d=>route[d.post]||d.desc)}
  ${row('Питание',d=>eats[d.post]||'Завтраки')}
  ${row('Перелёт',d=>d.flight)}
- ${duo.some(i=>tourMoney(items[i])!==items[i].fare)?row('В публикации',d=>d.fare):''}
+
  ${both((d,i)=>`<button class="primary" onclick="comparisonOrigin=[${a},${b}];detail(${i})">О туре</button>`)}
- ${both(d=>external('https://t.me/Maldives_Kingdom/'+d.post,'Пост в Telegram'))}</div><small>${duo.some(i=>tourMoney(items[i])!==items[i].fare)?'Приблизительно по курсу ЦБ на 23.12.2026, 1 $ = 82,7624 ₽. ':''}Уточните у агентства цену на ваши даты и состав группы.</small></div>`,'Сравнение туров')
+ ${both(d=>external('https://t.me/Maldives_Kingdom/'+d.post,'Пост в Telegram'))}</div><small>${duo.some(i=>tourMoney(items[i])!==items[i].fare)?'Приблизительно по курсу ЦБ на 23.12.2026. ':''}Уточните у агентства цену на ваши даты и состав группы.</small></div>`,'Сравнение туров')
  if(replacing){
   const k=duo.findIndex((v,i)=>old[i]!==v)
   $('.body',panel).scrollTop=previous
@@ -3064,7 +3100,7 @@ function focusComparison(){
  compareTours(a,savedTours[1]??(a===packages[2]?packages[0]:packages[2]))
 }
 function aboutDemo(){
- modal('review',topbar('О путеводителе')+`<div class="body"><h2>Kingdom of Maldives</h2><p>Независимый демонстрационный проект. Туры взяты из публикаций агентства. Остальные программы и тарифы служат примерами. Кадры номеров взяты из видео Kingdom of Maldives. Другие изображения могут быть иллюстративными. Тарифы, доступность и условия для семьи нужно подтвердить перед поездкой.</p><h3>Конфиденциальность</h3><p>Поездки, избранное, заметки и история просмотров остаются в браузере. Сообщения и платежи не отправляются. Внешние ссылки открывают сторонние сервисы.</p><h3>Карта и фотографии</h3><p>© OpenStreetMap contributors. Оценки жилья приведены по Booking.com на момент подготовки. Ссылки открываются из карточки.</p><details><summary>Источники и лицензии</summary><pre id="credits"></pre></details></div>`,'О проекте')
+ modal('review',topbar('О путеводителе')+`<div class="body"><h2>Kingdom of Maldives</h2><p>Независимый демонстрационный проект. Туры взяты из публикаций агентства. Остальные программы и тарифы служат примерами. Кадры номеров взяты из видео Kingdom of Maldives. Другие изображения могут быть иллюстративными. Пересчёт по фиксированному курсу на 23.12.2026, 82,7624 рубля за доллар. Тарифы, доступность и условия для семьи нужно подтвердить перед поездкой.</p><h3>Конфиденциальность</h3><p>Поездки, избранное, заметки и история просмотров остаются в браузере. Сообщения и платежи не отправляются. Внешние ссылки открывают сторонние сервисы.</p><h3>Карта и фотографии</h3><p>© OpenStreetMap contributors. Оценки жилья приведены по Booking.com на момент подготовки. Ссылки открываются из карточки.</p><details><summary>Источники и лицензии</summary><pre id="credits"></pre></details></div>`,'О проекте')
  $('#credits').textContent=window.creditText||'См. файлы sources.txt, map-sources.txt и credits-extras.txt.'
 }
 
@@ -3247,7 +3283,7 @@ function catalog(){
  if(cat===2)return staysFeed()
  return excursions()
 }
-const footer=`<footer>Kingdom of Maldives · Демо<br><button onclick="aboutDemo()">О проекте и данных</button></footer>`
+function footer(){return `<footer>Kingdom of Maldives · Демо ${currencyPicker()}<br><button onclick="aboutDemo()">О проекте и данных</button></footer>`}
 function feed(){return cat?catalog():resumeTrip()+packRail()+historyRail()+ideas()+hotelGuide()+rail(1,'Чем заняться на Тодду')+rail(2,'Жильё на острове')+coastRow()}
 function quickPlan(step){
  planIsland()
@@ -3260,13 +3296,13 @@ function tripFields(){
 function home(){
  return `<div class="browseIntro">${story()}${tripFields()}</div><header class="${cat?'stacked':''}"><button class="search" onclick="searchOpen()">${icon('search')} Остров, тур или отель</button>
  <div class="cats" style="--selected:${cat}">${labels.map((t,i)=>`<button aria-pressed="${i===cat}" onclick="category(${i})"><span style="background-position:${i*25}% center"></span>${t}</button>`).join('')}</div></header>
- <div id="feed">${feed()}</div>${footer}`
+ <div id="feed">${feed()}</div>${footer()}`
 }
 function empty(title,body,ico){return `<div class="empty">${icon(ico)}<h2>${title}</h2><p>${body}</p><button class="primary" onclick="category(0)">Открыть путеводитель</button></div>`}
 function render(){
  screenBox.className=tab===1?'mapping':''
  if(tab===1){drawMap();syncMiniBack();return}
- screenBox.innerHTML=tab===0?home():`<section class="page"><h1>${navItems[tab][1]}</h1>${tab===2?(savedContent()):tripPage()}</section>${footer}`
+ screenBox.innerHTML=tab===0?home():`<section class="page"><h1>${navItems[tab][1]}</h1>${tab===2?(savedContent()):tripPage()}</section>${footer()}`
  refresh();moveIndicator(false)
  if(tab===2)labelNotes()
 }
@@ -3676,8 +3712,8 @@ const heroStories=[
 ]
 function story(){
  return `<div class="slides stories" ${cat?"hidden":""}><div class="track" onscroll="moveDots(this)">${heroStories.map(([f,title,line,i],k)=>`<button class="slide" onclick="openFeature(this,${i})">${img(f)}<span class="caption"><strong>${title}</strong><span>${line} ${icon('arrow-up-right')}</span></span></button>`).join('')}</div>${dots(heroStories.length)}
- <div class="mast"><div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 23Q12 17 21 23T39 23M5 29Q13 24 21 29T37 29M10 34Q15 31 21 34T32 34M10 16a11 11 0 0 1 22 0M21 2v3M5 7l3 3M37 7l-3 3"/></svg><span>Kingdom of Maldives</span><button class="demoMark" onclick="aboutDemo()">Демо</button></div>
- <button class="circle findHero" aria-label="Поиск по Мальдивам" onclick="searchOpen()">${icon('search')}</button></div>
+ <div class="mast"><div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 23Q12 17 21 23T39 23M5 29Q13 24 21 29T37 29M10 34Q15 31 21 34T32 34M10 16a11 11 0 0 1 22 0M21 2v3M5 7l3 3M37 7l-3 3"/></svg><span>Kingdom of Maldives</span>${currencyPicker()}</div>
+ <button class="demoMark" onclick="aboutDemo()">Демо</button><button class="circle findHero" aria-label="Поиск по Мальдивам" onclick="searchOpen()">${icon('search')}</button></div>
  <button class="cycle prev" aria-label="Предыдущий сюжет" onclick="stepStory(-1)">${icon('chevron-left')}</button><button class="cycle next" aria-label="Следующий сюжет" onclick="stepStory(1)">${icon('chevron-right')}</button></div>`
 }
 function stepStory(by){
@@ -4033,7 +4069,7 @@ function stayDetail(i){
  <section class="stayPart"><h3>Перед поездкой</h3>
  <small class="sampleTerms">Пример условий для демо</small>
  <div class="stayInfo">${travelIcon('key')}<span>Заезд · ${d.arrival==='Уточнить'?'14:00':d.arrival}<small>Выезд · ${d.departure==='Уточнить'?'12:00':d.departure}</small></span></div>
- <div class="stayInfo">${travelIcon('coffee')}<span>Завтрак с 07:30 до 10:00<small>${breakfastIncluded(d)?'Включён в стоимость номера':'8 $ с человека, оплата на месте'}</small></span></div>
+ <div class="stayInfo">${travelIcon('coffee')}<span>Завтрак с 07:30 до 10:00<small>${breakfastIncluded(d)?'Включён в стоимость номера':money(8)+' с человека, оплата на месте'}</small></span></div>
  ${d.film===13?'<p>Отель принимает только взрослых.</p>':''}
  <details><summary>Отмена и предоплата ${icon('chevron-down')}</summary><p>В примере отмена бесплатна за 7 дней до заезда. Позже удерживается стоимость первой ночи. Предоплаты нет, расчёт при заселении. Демо не создаёт бронь и не списывает деньги.</p></details>
  <details><summary>Доступность ${icon('chevron-down')}</summary><p>Если нужен вход без ступенек, лифт или особое оснащение ванной, уточните их наличие до бронирования.</p></details>
@@ -4126,7 +4162,7 @@ function openStayFilter(reset=false){
  <h3>Цена за ночь</h3><small>Демо · Распределение цен по номерам</small>
  <div class="priceBars" aria-hidden="true">${'<i></i>'.repeat(20)}</div>
  <input aria-label="Максимальная цена за ночь" type="range" min="55" max="150" step="5" value="${draftFilter.rate}" oninput="draftFilter.rate=+this.value;filterPreview()">
- <div class="priceEnds"><span>55 $</span><b id="rateTop"></b></div>
+ <div class="priceEnds"><span>${money(55)}</span><b id="rateTop"></b></div>
  ${counter('Минимум мест','size',draftFilter.size,stayParty({size:1})>2?2:1,4,'changeStaySize')}
  <div class="stayPreferences">${Object.keys(stayPreferences).map(k=>`<button aria-pressed="${draftFilter.features.includes(k)}" onclick="toggleService(this,'${k}')">${stayFeatureName(k)}<span></span></button>`).join('')}</div>
  <h3>Удобства</h3>
@@ -4136,6 +4172,7 @@ function openStayFilter(reset=false){
 }
 function filterPreview(){
  const n=stayList(draftFilter).length
+ $('.stayFilters input[type=range]').setAttribute('aria-valuetext',money(draftFilter.rate))
  valueChange($('#rateTop'),'До '+money(draftFilter.rate))
  const bins=Array(20).fill(0)
  for(const i of stayList({...draftFilter,rate:150}))for(const r of items[i].rooms){
@@ -5526,13 +5563,14 @@ recent=readList('recent').filter(valid).slice(0,4)
 // A collection is a view of the catalogue, never a second set of offers.
 const collections=[
  ['До двух часов','Короткие прогулки и риф','x-kayak',[2,11,13,14,15,17,18,19]],
- ['До 40 $','Цена за одного гостя','x-farm',groups[1].filter(i=>items[i].price<=40)],
+ ['','Цена за одного гостя','x-farm',groups[1].filter(i=>items[i].price<=40)],
  ['Под водой','От первого погружения до ночного рифа','x-reef',[1,0,8,9,11,17]],
  ['С 16 часов','Лодки, закат и ночной риф','sunset',[2,12,19,11]]
 ]
 let collection=-1
+const collectionTitle=k=>k===1?'До '+money(40):collections[k][0]
 function ideas(){
- return `<section class="ideas"><h2>Как провести день</h2><div class="rail">${collections.map(([title,sub,f],k)=>`<button onclick="openCollection(${k})">${img(f,'',true)}<span><b>${title}</b><small>${sub}</small></span></button>`).join('')}</div></section>`
+ return `<section class="ideas"><h2>Как провести день</h2><div class="rail">${collections.map(([title,sub,f],k)=>`<button onclick="openCollection(${k})">${img(f,'',true)}<span><b>${collectionTitle(k)}</b><small>${sub}</small></span></button>`).join('')}</div></section>`
 }
 function openCollection(k){
  category(1)
@@ -5558,7 +5596,7 @@ function animateGrid(){
 function excursions(){
  const list=(collections[collection]?.[3]||groups[1]).filter(i=>!filter||i===1||(filter==='Утром'?hours[i]<'12:00':filter==='Днём'?hours[i]>='12:00'&&hours[i]<'16:00':hours[i]>='16:00'))
  if(sortOrder)list.sort((a,b)=>sortOrder==='По времени'?hours[a].localeCompare(hours[b]):(items[a].price-items[b].price)*(sortOrder==='Дешевле'?1:-1))
- const tabs=['Все',...collections.map(c=>c[0])]
+ const tabs=['Все',...collections.map((_,k)=>collectionTitle(k))]
  const reset='<button class="under" onclick="filter=sortOrder=\'\';pickCollection(-1)">Сбросить фильтры</button>'
  return `<section class="excursionFeed"><h1>Экскурсии с Тодду</h1>
  <small class="demoRate" role="status">${list.length} из ${groups[1].length} · Цены и время для примера</small>
