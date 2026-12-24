@@ -1471,7 +1471,7 @@ dialog.sheetBase.configure{z-index:31;box-shadow:0 0 0 100vmax #09111952}
 
 @media(prefers-reduced-motion:no-preference){
  .stories .track .slide{overflow:hidden}
- #screen .cats button[aria-pressed=true] span{animation:categoryPick .31s cubic-bezier(.2,.8,.2,1)}
+ #screen .cats button[aria-pressed=true] svg{animation:categoryPick .31s cubic-bezier(.2,.8,.2,1)}
  @keyframes categoryPick{0%{scale:.93}52%{scale:1.09;translate:0 -2px}100%{scale:1;translate:none}}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1895,7 +1895,7 @@ html[data-keyboard] #panel.wizard:has(#budget) .planScene{height:48px}
 .tripFields button:first-child svg{flex:0 0 18px;display:block;width:18px;height:18px}
 .tripFields button:first-child span{display:block;white-space:nowrap;line-height:18px}
 .tripFields button:first-child[aria-label*="·"]{flex:1.72;font-variant-numeric:tabular-nums;font-size:13px}
-.tripFields button:last-child{width:42px;height:42px;min-height:42px;border-radius:50%;background:#df174d;color:white}
+.tripFields button:last-child{width:42px;height:42px;min-height:42px;border-radius:50%;background:var(--trip-accent);color:white}
 .tripFields button:last-child:before{display:none}
 .tripFields button:last-child svg{width:20px;height:20px;stroke-width:2.4}
 .tripFields .homeBudget{overflow-wrap:anywhere}
@@ -1907,22 +1907,14 @@ html[data-keyboard] #panel.wizard:has(#budget) .planScene{height:48px}
  .tripFields:has([aria-label*="·"]) .homeBudget{font-size:11px}
  .tripFields button:last-child{height:38px;min-height:38px;width:38px}
 }
-#screen .cats{display:flex;align-items:center;gap:7px;padding:12px 0 14px;justify-content:space-between}
-#screen .cats .cursor{display:none}
-#screen .cats button{flex-direction:row;align-items:center;justify-content:center;flex:1 0 auto;min-height:40px;height:40px;padding:0 8px;gap:4px;background:white;border-radius:24px;color:#222;font-size:13px;letter-spacing:-.02em;box-shadow:0 1px 5px #0002,0 3px 8px #00000008;transition:box-shadow .2s,background .2s}
-#screen .cats button span{width:26px;height:22px;flex:none}
-#screen .cats button[aria-pressed=true]{background:#eee;box-shadow:inset 0 2px 4px #0002}
-#screen .cats button[aria-pressed=true] span{transform:none}
-@media(max-width:439px){
- #screen .cats{gap:5px}
- #screen .cats button{font-size:12px;gap:3px;padding:0 5px}
- #screen .cats button span{width:22px;height:19px}
-}
-@media(max-width:365px){
- #screen .cats button{font-size:11px;padding:0 3px;gap:2px}
- #screen .cats button span{width:19px;height:17px}
-}
-@media(min-width:700px){#screen .cats{justify-content:center}#screen .cats button{flex:0 1 auto;padding:0 15px}}
+#screen .cats{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0 0;gap:0}
+#screen .cats button{min-width:0;padding:0 0 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#586066;font-size:13px;font-weight:450;letter-spacing:-.02em;border-radius:12px}
+#screen .cats button svg{height:23px;width:23px;stroke-width:1.75}
+#screen .cats button[aria-pressed=true]{color:var(--trip-accent);font-weight:600}
+#screen .cats .cursor{height:2px;background:var(--trip-accent);border-radius:4px}
+@media(max-width:365px){#screen .cats button{font-size:12px}}
+@media(min-width:700px){#screen .cats{padding-top:8px}#screen .cats button{flex-direction:row;gap:6px;min-height:44px}}
+@media(min-width:700px) and (max-width:980px){#screen .cats button{flex-direction:column;font-size:12px}}
 #screen header.stacked .search{background:#fff;box-shadow:0 2px 10px #0002;border:1px solid #eee;justify-content:center;color:#222}
 #screen .heading,#screen .rail .cardInfo{color:#222}
 #screen .rail .cardInfo small,#screen .rail .cardInfo .rate{color:#626262}
@@ -2009,6 +2001,37 @@ html[data-keyboard] #panel.wizard:has(#budget) .planScene{height:48px}
 /* Keyboard focus belongs to the circular day, not the entire grid cell. */
 #panel.calendar .days button:focus-visible{outline:0}
 #panel.calendar .days button:focus-visible span{outline:2px solid #296482;outline-offset:1px}
+
+:root{--trip-accent:#125c60}
+#shell .tripFields button:last-child,#panel .primary:not(:disabled),#screen .primary:not(:disabled),#panel.calendar #set:not(:disabled),#panel:is(.configure,.offer,.wizard,.review,.details) .action .primary:not(:disabled){
+ background:var(--trip-accent);color:#fff;box-shadow:none
+}
+#screen .excursionTopics{flex-wrap:wrap;gap:7px;overflow:visible;margin:12px 0 0;padding:0}
+#screen .excursionTopics button{font-size:13px;padding:8px 13px;min-height:39px}
+#screen .excursionTopics button[aria-pressed=true]{background:var(--trip-accent);border-color:var(--trip-accent)}
+#screen .staysFeed .grid .card:is([data-cover^=h0-],[data-cover^=h2-]) .photo{aspect-ratio:3/4}
+#screen .staysFeed .grid .card[data-cover="room8"] .photo{aspect-ratio:707/720}
+#screen .staysFeed .grid .card[data-cover="room8"] .slide:not(:first-child) img{object-fit:contain;background:#142123}
+#screen .card .filmTag,.card button.filmTag{pointer-events:auto;z-index:2;min-height:34px;background:#fff;box-shadow:0 1px 5px #0002}
+#screen .rail .card .filmTag{font-size:0;gap:0;padding:8px;min-height:32px;min-width:32px;justify-content:center}
+#screen .rail .card .filmTag svg{height:14px;width:14px}
+#panel.offer .readOption strong{font-weight:600}
+#panel.offer .routeRow:has([aria-pressed=true]) .readOption strong{color:var(--trip-accent)}
+#panel.offer .readOption small{font-size:13px;line-height:1.35}
+#panel.offer .tourOption .readOption>img{width:clamp(74px,22vw,96px);height:86px}
+#panel.offer .tourOption .tourPlan:not(:empty){margin-left:calc(clamp(74px,22vw,96px) + 12px);margin-top:-10px}
+#panel.offer .tourDay{white-space:nowrap}
+#panel.offer .tourPlan{flex-wrap:wrap}
+#panel.offer .tourPlan small{min-width:90px}
+dialog.viewer[open],dialog.viewer::backdrop{background:#101718;color:white}
+.viewer .frameBar button,.viewer .frameBar span,.viewer .rotatePicture,.viewer .photoArrows button{color:white;background:#20292cd9}
+.viewer .rotatePicture{position:absolute;top:calc(13px + var(--top));right:69px;width:43px;height:43px;display:grid;place-items:center;border-radius:50%}
+.viewer .rotatePicture[aria-pressed=true]{color:#102828;background:white}
+.viewer .frameList button[aria-pressed=true]{outline-color:#fff}
+.viewer .frameList button{width:60px;height:60px}
+.viewer .frameList button img{width:100%;height:100%;object-fit:cover}
+@media(max-height:500px){.viewer .frameList:not([hidden]){display:none}}
+.map-sheet .morePlaces { width:100%; min-height:46px; color:var(--map-accent); font-weight:600 }
 </style><link rel="preload" as="image" href="media/palms.jpg?v=e8aead0d7e"></head><body>
 <div id="shell"><main id="screen"></main><nav aria-label="Основное меню"></nav></div>
 <dialog id="panel" aria-label="Подробности"></dialog>
@@ -2115,14 +2138,20 @@ function setPhotoIndex(track,index){
 
 function photoCard(i) {
  const d=items[i]
- return `<article class="card" ${d.pack?'data-archive':''} data-photo-card="${i}"><div class="photo slides">
+ return `<article class="card" ${d.pack?'data-archive':''} data-photo-card="${i}" data-cover="${d.photos[0]}"><div class="photo slides">
    <div class="track" onscroll="moveDots(this)">${d.photos.map((f,n)=>`<button class="slide" aria-label="${d.name} · фото ${n+1}" onclick="openPhotoCard(this,${i})">${img(f,'',true)}</button>`).join('')}</div>
-   ${groups[2].includes(i)?`<span class="filmTag">${icon("play")} Обзор</span>`:""}${d.photos.length>1?dots(d.photos.length):''}
+   ${groups[2].includes(i)?`<button class="filmTag" aria-label="Видеообзор · ${d.name}" onclick="openFilmCard(this,${i})">${icon("play")} Обзор</button>`:""}${d.photos.length>1?dots(d.photos.length):''}
   </div>
   <button class="cardInfo" onclick="openPhotoCard(this,${i})"><h3>${d.name}</h3>${badge(i)}</button>
   ${heart(i)}${wishButton(i)}</article>`
 }
 
+function openFilmCard(button,i){
+ originCard=button.closest('.photo')
+ detail(i)
+ from=button
+ jumpStaySection('stay-film')
+}
 function openPhotoCard(b,i) {
  originCard=b.closest('article').querySelector('.photo')
  const index=photoIndex($('.track',originCard))
@@ -2154,6 +2183,7 @@ function viewPhoto(i,n){
  viewer.innerHTML=`<div class="frame"><div class="photoStrip">${d.photos.map((f,k)=>img(f,d.name+' · '+(k+1))).join('')}</div></div>
  <div class="photoArrows"><button aria-label="Предыдущее фото">${icon('chevron-left')}</button><button aria-label="Следующее фото">${icon('chevron-right')}</button></div>
  <div class="frameBar"><button aria-label="Закрыть фото">${icon('x')}</button><span aria-live="polite"></span><button aria-label="Увеличить или уменьшить">${icon('zoom-in')}</button></div>
+ <button class="rotatePicture" aria-label="Повернуть фото" aria-pressed="false">${icon('rotate-cw')}</button>
  <div class="frameList">${d.photos.map((f,k)=>`<button aria-label="Фото ${k+1}">${img(f)}</button>`).join('')}</div>`
  document.body.append(viewer)
  const frame=viewer.querySelector('.frame'),strip=frame.firstElementChild
@@ -2162,19 +2192,30 @@ function viewPhoto(i,n){
  let picture=pictures[index],offset=0,axis=''
  const [back,zoomBtn]=viewer.querySelectorAll('.frameBar button')
  const thumbs=Array.from(viewer.querySelectorAll('.frameList button'))
+ const turn=viewer.querySelector('.rotatePicture')
+ let turned=false
+ turn.onclick=()=>{
+  if(fingers.size||motion?.closing)return
+  turned=!turned
+  turn.setAttribute('aria-pressed',String(turned))
+  x=y=swipe=pull=0;scale=1
+  draw()
+ }
  const fingers=new Map()
  let scale=1,x=0,y=0,base,start,swipe=0,pull=0,hadPinch=false,lastTap=0,motion=null
  const clamp=(v,b)=>Math.max(-b,Math.min(v,b))
  function draw(){
   const w=frame.clientWidth,h=frame.clientHeight
-  const factor=Math.min(w/(picture.naturalWidth||w),h/(picture.naturalHeight||h))
-  x=clamp(x,Math.max(0,((picture.naturalWidth||w)*factor*scale-w)/2))
-  y=clamp(y,Math.max(0,((picture.naturalHeight||h)*factor*scale-h)/2))
+  const iw=picture.naturalWidth||w,ih=picture.naturalHeight||h
+  const baseFit=Math.min(w/iw,h/ih)
+  const fit=turned?Math.min(h/iw,w/ih):baseFit
+  x=clamp(x,Math.max(0,((turned?ih:iw)*fit*scale-w)/2))
+  y=clamp(y,Math.max(0,((turned?iw:ih)*fit*scale-h)/2))
   // Keep the entire strip in motion together. Adjacent images never swap src on release.
   strip.style.transform=`translate3d(${swipe-index*w}px,0,0)`
   const progress=reduce.matches?0:Math.min(1,Math.abs(pull)/(h*.32))
   if(pull||viewer.style.getPropertyValue('--pull'))viewer.style.setProperty('--pull',progress)
-  picture.style.transform=`translate3d(${x}px,${y+pull}px,0) scale(${scale*(1-.09*progress)})`
+  picture.style.transform=`translate3d(${x}px,${y+pull}px,0) rotate(${turned?90:0}deg) scale(${scale*fit/baseFit*(1-.09*progress)})`
   const zoomed=String(scale>1)
   if(zoomBtn.getAttribute('aria-pressed')!==zoomed){
    zoomBtn.setAttribute('aria-pressed',zoomed)
@@ -2197,6 +2238,7 @@ function viewPhoto(i,n){
   if(fingers.size)return
   if(!animate)frame.classList.add('tracking')
   picture.style.transform=''
+  if(k!==index){turned=false;turn.setAttribute('aria-pressed','false')}
   picture=pictures[k]
   index=k
   x=y=swipe=pull=0;scale=1
@@ -2720,7 +2762,7 @@ function offer(update=false,anchor=null){
  const ready=proposal.length>0&&spent<=available&&!noRoom
  const oneRoom=i=>{
   const entry=chosen?.i===i?chosen:makeEntry(i),rate=entryCost(entry)
-  return optionRow(i,chosen?.i===i,rate===null||rate>available,`${img(items[i].photos[0],'',true)}<div><b>${items[i].name}</b><small>${rate!==null&&rate>available?'Выше бюджета':meta(i)}</small><strong>${estimate(entry)}${rate===null?'':' за '+lengthText(s)}</strong>${rate===null?'':`<small>${money(stayPrice(entry))} за ночь · ${roomFor(entry)?.name||'Номер'}</small>`}</div>`)
+  return optionRow(i,chosen?.i===i,rate===null||rate>available,`${img(items[i].photos[0],'',true)}<div><b>${items[i].name}</b><small>${rate!==null&&rate>available?'Выше бюджета':meta(i)}</small><strong>${estimate(entry)}${rate===null?'':' за '+lengthText(s)}</strong>${chosen?.i===i&&rate!==null?`<small>${roomFor(entry)?.name||'Номер'}</small>`:''}</div>`)
 
  }
  const oneTour=i=>{
@@ -2730,7 +2772,7 @@ function offer(update=false,anchor=null){
   const fits=rate!==null&&spent+rate<=available
   const sameDay=pick&&sharedTourDay(proposal,pick.date)
   const reason=present?'Уже в поездке':rate===null?'Цена уточняется':!pick&&!fits?'Сверх бюджета на '+money(spent+rate-s.limit):''
-  return `<div class="tourOption">${optionRow(i,!!pick,present||!pick&&!fits,`${img(items[i].photos[0],'',true)}<div><b>${items[i].name}</b><small>${items[i].time}</small><strong>${estimate(entry)}</strong>${rate===null||entry.a===1?'':`<small>${price(i)} за гостя</small>`}${reason?`<small>${reason}</small>`:''}</div>`)}
+  return `<div class="tourOption">${optionRow(i,!!pick,present||!pick&&!fits,`${img(items[i].photos[0],'',true)}<div><b>${items[i].name}</b><small>${items[i].time}</small><strong>${estimate(entry)}</strong>${reason?`<small>${reason}</small>`:''}</div>`)}
 
   ${pick?`<div class="tourPlan">${tourDayChoice(i,pick)}${sameDay?'<small>Согласуйте время экскурсий</small>':''}</div>`:''}</div>`
  }
@@ -3918,7 +3960,7 @@ function tripFields(){
 }
 function home(){
  return `<div class="browseIntro">${story()}${tripFields()}</div><header class="${cat?'stacked':''}"><button class="search" onclick="searchOpen()">${icon('search')} Остров, тур или отель</button>
- <div class="cats" style="--selected:${cat}">${labels.map((t,i)=>`<button aria-pressed="${i===cat}" onclick="category(${i})"><span style="background-position:${i*25}% center"></span>${t}</button>`).join('')}</div></header>
+ <div class="cats" style="--selected:${cat}">${labels.map((t,i)=>`<button aria-pressed="${i===cat}" onclick="category(${i})">${icon(['compass','waves','bed-double','map'][i])}${t}</button>`).join('')}</div></header>
  <div id="feed">${feed()}</div>${footer()}`
 }
 function empty(title,body,ico){return `<div class="empty">${icon(ico)}<h2>${title}</h2><p>${body}</p><button class="primary" onclick="category(0)">Открыть путеводитель</button></div>`}
@@ -4193,11 +4235,12 @@ panel.ontouchend=panel.ontouchcancel=e=>{
 }
 function matchesFor(q){
  query=q.trim().toLowerCase().replaceAll('ё','е').replace('укулас','укулхас').replace('омадху','омаду')
+ const variants={'манта':'манты','мантами':'манты','мант':'манты','релакс':'relax','вилла':'villa','вила':'villa','резиденс':'residence','резиденция':'residence','резидэнс':'residence','санни':'sunny','сани':'sunny','бич':'beach','бельведер':'belvedere','белведер':'belvedere','черепахи':'черепах','черепаха':'черепах'}
  const words=query.replace(/food\s+land/g,'foodland').replace(/фуд\s*ленд|фуд\s*ланд/g,'foodland').split(/[^а-яa-z0-9]+/).filter(Boolean)
  if(!words.length)return islandResults()
  const hit=s=>{
   const tokens=String(s??'').toLowerCase().replaceAll('ё','е').replace(/food\s+land/g,'foodland').split(/[^а-яa-z0-9]+/)
-  return words.every(w=>tokens.some(token=>token.startsWith(w)))
+  return words.every(w=>tokens.some(token=>token.startsWith(w)||Object.hasOwn(variants,w)&&token.startsWith(variants[w])))
  }
  const exactCategory=['жилье','отели','гестхаусы'].includes(query)?3:['пляж','пляжи'].includes(query)?1:query==='еда'?2:query==='экскурсии'?5:0
  const found=[...new Set(groups[0])].filter(i=>{
@@ -5702,6 +5745,7 @@ function returnFromMap(){
  return true
 }
 function leaveMap(){
+ if(point<0&&!groupPins.length&&drawer===2)sheetScroll=$('#info').scrollTop
  if(pairPins.length>=4){pairPins=[];drawer=0;point=-1;zoom=1;tx=ty=0}
  endHotelFocus()
  if(filteredPins){filteredPins=undefined;kind=-1}
@@ -5725,25 +5769,13 @@ function drawMap(){
  if(!atlas)atlas=paintAtlas()
  $('#land').append(atlas)
  atlasWorld=$('.atlas-world',atlas)
- // Preserve keyboard order but build only the symbols actually in view.
- const markers=$('#marker-layer')
  markerElements=[]
- for(const j of priority){
-  const button=document.createElement('button')
-  button.className='pin'
-  button.id='pin'+j
-  button.setAttribute('aria-label',pinName(j))
-  button.onclick=()=>selectPin(j)
-  button.hidden=true
-  markerElements[j]=button
-  markers.append(button)
- }
  clusterLayer=$('#cluster-layer')
  clusterLayer.onclick=e=>{
    const button=e.target.closest('button[data-places]')
    if(button)openCluster(button.dataset.places.split(',').map(Number))
  }
- fit();bindWater();bindGrip();mapInfo()
+ bindWater();bindGrip();mapInfo(true)
 }
 function sheetSizes(){
  const h=screenBox.clientHeight
@@ -5774,7 +5806,7 @@ function fit(){
  centerX=w/2;centerY=(top+bottom)/2
  placePins()
 }
-window.addEventListener('resize',()=>{if(tab===1&&$('#water')){fit();snap(drawer)}})
+window.addEventListener('resize',()=>{if(tab===1&&$('#water')){snap(drawer,true)}})
 function stopMapMotion(){cancelAnimationFrame(mapFrame);mapFrame=0;targetMapZoom=undefined}
 function moveCamera(nextZoom,nextX,nextY,animated=true){
  stopMapMotion()
@@ -5911,7 +5943,24 @@ function placePins(){
    }
  }
  const markerSet=new Set(singles.map(p=>p.j))
- for(const j of priority)if(!markerSet.has(j)&&!markerElements[j].hidden)markerElements[j].hidden=true
+ // Create pins on first appearance, preserving navigation order at any zoom.
+ let next=null
+ for(let k=priority.length-1;k>=0;k--){
+   const j=priority[k]
+   let el=markerElements[j]
+   if(!el&&markerSet.has(j)){
+     el=document.createElement('button')
+     el.className='pin'
+     el.id='pin'+j
+     el.setAttribute('aria-label',pinName(j))
+     el.onclick=()=>selectPin(j)
+     markerElements[j]=el
+     $('#marker-layer').insertBefore(el,next)
+   }
+   if(!el)continue
+   if(!markerSet.has(j)&&!el.hidden)el.hidden=true
+   next=el
+ }
  const labelBoxes=[]
  const labelRank=j=>j===point?3:pairPins.includes(j)?2:[2,3,4,15].includes(j)?1:0
  const order=singles.slice().sort((a,b)=>labelRank(b.j)-labelRank(a.j))
@@ -5985,7 +6034,10 @@ function selectPin(j,swiping=false){
    else framePlaces([j],Math.min(maxMapZoom,zoom*1.6),Math.min(maxMapZoom,zoom*1.6))
    return
  }
- if(point<0)compactBeforePoint=drawer===2?2:0
+ if(point<0){
+  compactBeforePoint=drawer===2&&!groupPins.length?2:0
+  if(compactBeforePoint)sheetScroll=$('#info').scrollTop
+ }
  const incoming=point!==j
  point=j;groupPins=[];drawer=1
  if(incoming&&!reduce.matches){
@@ -6011,7 +6063,7 @@ function selectPin(j,swiping=false){
  }
  if(zoom<nextZoom-.04||!markerOnMap(p,56)||p.y>mapLayout.bottom-40)framePlaces([j],nextZoom,nextZoom)
 }
-function closeMapPoint(){
+function closeMapPoint(backToList=true){
  if(hotelFocus&&point>=0){point=-1;drawer=0;groupPins=[];pairPins=[hotelFocus.home];mapInfo();return}
  if(point<0&&!groupPins.length){snap(0);return}
  const box=$('.map-sheet')
@@ -6033,7 +6085,8 @@ function closeMapPoint(){
   }
  }
  if(pairPins.length<4)pairPins=[]
- point=-1;groupPins=[];drawer=0
+ drawer=backToList&&point>=0&&compactBeforePoint===2?2:0
+ point=-1;groupPins=[];compactBeforePoint=0
  mapInfo()
 }
 function openCluster(ids){
@@ -6139,7 +6192,7 @@ function bindWater(){
      // Allow a second tap to zoom without first dismissing the selected place.
      const selected=point
      backgroundTap=setTimeout(()=>{
-      if(el.isConnected&&point===selected&&!panel.open)closeMapPoint()
+      if(el.isConnected&&point===selected&&!panel.open)closeMapPoint(false)
      },295)
      return
    }
@@ -6185,7 +6238,7 @@ function focusMapSheet(){
  const target=$('#info .map-close')||$('#info .chips [aria-pressed=true]')||$('#grip')
  target?.focus({preventScroll:true})
 }
-function mapInfo(){
+function mapInfo(refit=false){
  const info=$('#info')
  if(!info)return
  if(!$('.spot',info)&&!groupPins.length&&info.scrollTop)sheetScroll=info.scrollTop
@@ -6201,11 +6254,21 @@ function mapInfo(){
  const distanceText=i=>{const m=metres(i);return m<10?'Рядом':(Math.round(m/10)*10)+' м'}
  const mapList=groupPins.length?groupPins:indices().filter(i=>i!==j)
  if(j>=0&&pairPins.length<4)mapList.sort((a,b)=>metres(a)-metres(b))
- const placeList=(j<0?mapList:mapList.slice(0,14)).map(i=>`<button class="match place" onclick="selectPin(${i})">${badgePin(i)}<div><b>${safePinName(i)}</b><small>${pinInfo[i]}${j>=0?' · '+distanceText(i):''}</small></div>${icon('chevron-right')}</button>`).join('')
+ // Keep the first render small. Append near the end without replacing
+ // focused rows, and include the previous position when returning from a pin.
+ const batch=20
+ const total=j>=0?Math.min(14,mapList.length):mapList.length
+ let shown=0
+ const placeList=()=>{
+  const start=shown
+  shown=Math.min(total,start+(groupPins.length?total:batch)+(!start&&j<0&&!groupPins.length?Math.ceil(sheetScroll/64):0))
+  return mapList.slice(start,shown).map(i=>`<button class="match place" onclick="selectPin(${i})">${badgePin(i)}<div><b>${safePinName(i)}</b><small>${pinInfo[i]}${j>=0?' · '+distanceText(i):''}</small></div>${icon('chevron-right')}</button>`).join('')
+ }
  const group=groupPins.length?`<div class="map-title"><h2>Места рядом <small>${mapList.length}</small></h2>${close}</div>`:''
  const text=hotelFocus&&j>=0&&j!==hotelFocus.home?distanceText(hotelFocus.home)+' от '+safePinName(hotelFocus.home)+' по прямой':pinNotes[j]||''
  const link=d>=0?`<button class="spot-link" onclick="detail(${d})">`:pinFilms[j]?'<button class="spot-link" onclick="snap(2)">':'<div class="spot-link">'
  const subtitle=pairPins.length>=4?'Остановка '+(pairPins.indexOf(j)+1)+' из '+pairPins.length:j===hotelFocus?.home?'Ваш отель':pinFilms[j]?'Обзор Kingdom':j===3?'Рассветный пляж':j===2?'Закатный пляж':pinInfo[j]
+ const deferList=j<0&&!groupPins.length&&drawer===0&&mapList.length>0
  info.innerHTML=(j>=0?`<div class="spot">
   <div class="spot-title">
    ${link}${photo?img(photo):badgePin(j)}<span class="spot-name"><b>${safePinName(j)}</b><small>${subtitle} ${d>=0||pinFilms[j]?icon('chevron-right'):''}</small></span>${d>=0||pinFilms[j]?'</button>':'</div>'}
@@ -6215,7 +6278,30 @@ function mapInfo(){
   ${text?`<p>${text}</p>`:''}
  </div>`:group||`<div class="map-title"><h2>${pairPins.length>=4?'Остановки по порядку':'Места на Тодду'}</h2><button class="circle map-close" aria-label="Свернуть" onclick="snap(0)">${icon('x')}</button></div>
  ${`<div class="chips" aria-label="Категории мест">${[...kindList,...(savedLocations().length||kind===5?['Сохранено']:[])].map((t,i)=>`<button aria-pressed="${pairPins.length<4&&i===Math.max(0,kind)}" onclick="chooseKind(${i})">${t}</button>`).join('')}</div>`}`)+
- `<div class="spots">${filmChapters(pinFilms[j],'')}${j>=0&&pairPins.length>=4?'<h3>Другие остановки</h3><small>Расстояние по прямой</small>':j>=0?'<h3>Рядом с этим местом</h3><small>Расстояние по прямой</small>':''}${placeList||(!mapList.length&&kind===5?'<p>На карте пока нет сохранённых мест.</p>':'')}<small>Основа © OpenStreetMap. Застройка показана схематично.</small></div>`
+ `<div class="spots">${filmChapters(pinFilms[j],'')}${j>=0&&pairPins.length>=4?'<h3>Другие остановки</h3><small>Расстояние по прямой</small>':j>=0?'<h3>Рядом с этим местом</h3><small>Расстояние по прямой</small>':''}${deferList?'':placeList()||(!mapList.length&&kind===5?'<p>На карте пока нет сохранённых мест.</p>':'')}<small>Основа © OpenStreetMap. Застройка показана схематично.</small></div>`
+ info.loadPlaces=deferList?()=>{
+  $('.spots',info).insertAdjacentHTML('afterbegin',placeList())
+  info.loadPlaces=null
+ }:null
+ info.onscroll=null
+ if(total>batch&&!groupPins.length&&shown<total){
+  const more=document.createElement('button')
+  more.className='morePlaces'
+  more.textContent='Показать ещё'
+  const append=()=>{
+   if(!shown||shown>=total)return
+   const focused=document.activeElement===more
+   const last=more.previousElementSibling
+   more.insertAdjacentHTML('beforebegin',placeList())
+   if(focused)last.nextElementSibling.focus()
+   if(shown===total){more.remove();info.onscroll=null}
+  }
+  more.onclick=append
+  $('.spots',info).lastElementChild.before(more)
+  info.onscroll=()=>{
+   if(drawer===2&&info.scrollTop>0&&info.scrollHeight-info.clientHeight-info.scrollTop<760)append()
+  }
+ }
  $('#map-return').hidden=typeof mapBack!=='function'
  $('#map-return').setAttribute('aria-label',hotelFocus?'Вернуться в '+pinName(hotelFocus.home):'Назад')
  const search=$('.maphead .search')
@@ -6226,7 +6312,7 @@ function mapInfo(){
  }else if(search.dataset.hotel){
   delete search.dataset.hotel;search.innerHTML=icon('search')+' Поиск на Тодду';search.onclick=searchOpen
  }
- refresh();snap(drawer)
+ refresh();snap(drawer,refit)
  if(refocus){if(drawer)focusMapSheet();else $('.list-toggle').focus({preventScroll:true})}
  const current=$('.chips [aria-pressed=true]',info)
  if(current)current.parentElement.scrollLeft=Math.max(0,current.offsetLeft-current.parentElement.clientWidth/2)
@@ -6234,10 +6320,12 @@ function mapInfo(){
  const card=$('.spot',info)
  if(card&&!reduce.matches)card.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:245,easing:motionEase})
 }
-function snap(n){
+function snap(n,refit=false){
  drawer=n
  const box=$('.map-sheet')
  if(!box)return
+ const restoreList=n===2&&!!$('#info').loadPlaces
+ if(restoreList)$('#info').loadPlaces()
  const wasFull=box.hasAttribute('data-full')
  const collapsed=n===0
  if(n===1&&wasFull)$('#info').scrollTop=0
@@ -6254,7 +6342,9 @@ function snap(n){
  box.classList.toggle('opened',n>0)
  $('#grip').setAttribute('aria-expanded',String(n>0))
  box.toggleAttribute('data-group',groupPins.length>0)
- measureMap();placePins()
+ if(refit)fit()
+ else{measureMap();placePins()}
+ if(restoreList&&sheetScroll)$('#info').scrollTop=sheetScroll
 }
 // Keep neighbours stable while the camera moves, including clustered places.
 let swipeSequence=[]
@@ -6320,7 +6410,7 @@ function bindGrip(){
    if(Math.abs(d.dy)<27||(Math.sign(v)!==Math.sign(d.dy)&&Math.abs(v)>.37)){snap(drawer);return}
    const down=d.dy>0
    if(!down){snap(2);return}
-   if(drawer===1||d.dy>d.base*.63){closeMapPoint();return}
+   if(drawer===1||d.dy>d.base*.63){closeMapPoint(false);return}
    snap(point>=0||groupPins.length?1:0)
  }
  box.addEventListener('click',e=>{if(e.detail&&performance.now()<preventUntil){e.preventDefault();e.stopPropagation()}},true)
@@ -6374,7 +6464,7 @@ function pickCollection(k){
  topics.scrollLeft=x
  const btn=$('[aria-pressed=true]',topics)
  btn.focus({preventScroll:true})
- topics.scrollTo({left:btn.offsetLeft-(topics.clientWidth-btn.offsetWidth)/2,behavior:reduce.matches?'instant':'smooth'})
+ if(topics.scrollWidth>topics.clientWidth)topics.scrollTo({left:btn.offsetLeft-(topics.clientWidth-btn.offsetWidth)/2,behavior:reduce.matches?'instant':'smooth'})
  animateGrid()
 }
 function animateGrid(){
