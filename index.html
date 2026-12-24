@@ -1715,6 +1715,117 @@ dialog.sheetBase.configure{z-index:31;box-shadow:0 0 0 100vmax #09111952}
 @media(max-width:365px){.mast .brand{gap:4px;font-size:17px}.brand .currencyPicker{font-size:12px}}
 @media(min-width:700px) and (max-width:885px){.mast .brand{font-size:20px}.browseIntro .tripFields{width:300px}}
 @media(max-width:365px){.action #amount strong,.action #summary strong{font-size:18px}}
+</style><style>/* One continuous page for the island plan, with the selected field in place. */
+.brandName{pointer-events:auto;font:inherit;letter-spacing:inherit;white-space:nowrap;min-height:44px}
+@media(min-width:366px) and (max-width:400px){.mast .brand{font-size:5.7vw}}
+#panel.wizard[open]{background:#fff;--gutter:clamp(20px,6.3vw,34px);color:#1c313d}
+#panel.wizard .planScene{height:clamp(132px,24svh,240px);padding:0;display:block;position:relative;overflow:hidden;background:#85cfd4}
+.planScene img{position:absolute;inset:0;object-position:center 55%}
+.planScene:after{content:'';position:absolute;inset:0;background:linear-gradient(32deg,#003d4a7a,transparent 58%);pointer-events:none}
+.planScene div{position:absolute;bottom:22px;left:var(--gutter);color:#fff;font:normal 46px/1 Georgia,serif;letter-spacing:-.04em;z-index:1}
+#panel.wizard .planScene .circle{position:absolute;top:14px;right:16px;background:#ffffffec;z-index:2;width:40px;height:40px;display:grid;place-items:center}
+#panel.wizard .body{padding:7px var(--gutter) 18px;background:white;animation:none}
+#panel.wizard .fold{border-radius:0;box-shadow:none;padding:0;margin:0;background:none;animation:none}
+#panel.wizard .fold+.fold{border-top:1px solid #e8eded}
+#panel.wizard .fold:not(.open)>button{min-height:56px;padding:12px 0;gap:8px;font-size:16px;letter-spacing:-.015em}
+#panel.wizard .fold>button span{color:#5d6a71}
+#panel.wizard .fold>button b{margin-left:auto;font-weight:500;line-height:1.3}
+#panel.wizard .fold>button svg{width:16px;height:16px;color:#667882}
+#panel.wizard .fold.open{padding:22px 0}
+#panel.wizard .fold.open:first-child{padding-top:14px}
+#panel.wizard .findPlace{border:0;background:#f4f6f7;justify-content:center;min-height:46px;color:#32454c;margin-bottom:12px}
+#panel.wizard .choices{gap:4px}
+#panel.wizard .choices button{padding:0;background:transparent;box-shadow:none;min-height:103px;gap:4px;border-radius:0;position:relative;color:#657079;font-size:14px}
+#panel.wizard .choices button[aria-pressed=true]{background:none;box-shadow:none;color:#17394a;font-weight:550}
+#panel.wizard .choices button[aria-pressed=true]:after{content:'';height:2px;width:62%;background:currentColor;position:absolute;bottom:0}
+#panel.wizard .costHeading{font-size:15px;text-align:center;color:#40535d;letter-spacing:-.02em}
+#panel.wizard .cash{display:flex;justify-content:center;align-items:baseline;gap:6px;border:0;padding:8px 0 0;margin:0;box-shadow:none;color:#153849}
+#panel.wizard .cash input{width:100%;flex:none;outline:none;padding:0;max-width:88%;text-align:center;letter-spacing:-.04em;font-size:36px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums;background:none}
+#panel.wizard .cash input::placeholder{color:#203d4e;opacity:1}
+#panel.wizard .cash input:focus::placeholder{opacity:.42}
+#panel.wizard .cash span{display:none;font-size:26px}
+#panel.wizard .cash.hasValue span{display:block}
+#costRange{width:100%;height:36px;display:block;appearance:none;-webkit-appearance:none;margin:11px 0 0;cursor:pointer;background:linear-gradient(to right,#207a7b var(--level),#dce8e7 var(--level)) center/100% 4px no-repeat}
+#costRange::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;border:1px solid #aebebe;box-shadow:0 2px 6px #143b4430;border-radius:50%;height:27px;width:27px;background:white}
+#costRange::-moz-range-thumb{border:1px solid #aebebe;border-radius:50%;height:27px;width:27px;background:white}
+#panel.wizard .fold .suggest{margin:0 0 12px;gap:2px}
+#panel.wizard .fold .suggest button{background:none;box-shadow:none;padding:0 3px;letter-spacing:-.025em;color:#52666e;font-size:14px}
+#panel.wizard .fold .suggest button[aria-pressed=true]{color:#125f62;text-decoration:underline;text-underline-offset:5px;font-weight:500}
+#panel.wizard #minimum-rate,#panel.wizard #budget-share,#panel.wizard .outsideCost{text-align:center;font-size:14px;line-height:1.45;margin:4px 0}
+#panel.wizard .outsideCost{color:#68777d;max-width:325px;margin:12px auto 0}
+#panel.wizard .action{border:0;box-shadow:none;padding:10px var(--gutter) calc(16px + var(--safe));gap:14px;display:flex}
+#panel.wizard .restartPlan{width:44px;min-width:44px;height:48px;display:grid;place-items:center;color:#315467}
+#panel.wizard .action .primary{flex:1;background:#145e63;border-radius:17px;font-size:16px;height:52px;font-weight:500;color:white}
+@media(max-height:740px){
+ #panel.wizard .planScene{height:clamp(104px,19svh,140px)}
+ .planScene div{bottom:15px;font-size:39px}
+ #panel.wizard .fold:not(.open)>button{min-height:49px;font-size:15px}
+ #panel.wizard .fold.open{padding:14px 0}
+ #panel.wizard .body{padding-bottom:0}
+ #panel.wizard .fold .suggest{margin-bottom:3px}
+ #panel.wizard .outsideCost{margin-top:5px;font-size:13px}
+}
+@media(max-width:365px){
+ #panel.wizard .fold .suggest button{font-size:13px;padding:0 1px}
+ #panel.wizard .action .primary{font-size:15px;padding-inline:8px}
+ #panel.wizard .choices button{font-size:12px}
+}
+html[data-keyboard] #panel.wizard:has(#budget) .planScene{height:48px}
+html[data-keyboard] #panel.wizard:has(#budget) .planScene div{font-size:26px;bottom:10px}
+html[data-keyboard] #panel.wizard:has(#budget) .planScene .circle{top:5px;width:38px;height:38px}
+html[data-keyboard] #panel.wizard:has(#budget) .action{padding-block:6px}
+html[data-keyboard] #panel.wizard:has(#budget) .action .primary{height:45px}
+.staysFeed .stayRibbon{display:flex;align-items:center;gap:14px}
+.staysFeed .stayHeadline>button{padding:0;min-width:40px;min-height:40px;border:1px solid #dae1e2}
+.staysFeed .staySort{flex:1;margin:0}
+.staysFeed .stayCount{margin:8px 0 10px}
+.stayCount h1{font-size:clamp(19px,5vw,24px);margin:0;letter-spacing:-.035em;font-weight:500}
+.stayCount button{color:#294658;font-size:14px;min-height:36px}
+.staysFeed .score span,.samplePrice{color:#65717a;font-weight:400}
+.staysFeed .cardInfo .score{letter-spacing:0}
+.staysFeed .staySort>button{gap:6px}
+.staysFeed .staySort .sortline label{font-size:14px}
+.staysFeed .stayDates{margin:0 0 14px}
+@media(max-width:425px){.staysFeed .staySort .sortline{gap:11px}.staysFeed .staySort>button span{display:none}.staysFeed .staySort>button{justify-content:center;width:40px;flex:none}.staysFeed .staySort>button svg{width:20px;height:20px}.staysFeed .stayRibbon{gap:10px}}
+@media(max-width:365px){.staysFeed .staySort .sortline label{font-size:12px}.staysFeed .staySort .sortline{gap:7px}.stayCount button{font-size:13px}}
+
+
+#panel.wizard #minimum-rate:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;color:#213b49;font-size:15px;margin-top:12px}
+#panel.wizard #minimum-rate button{display:block;min-height:28px;color:#156566}
+.fitPhotos{display:flex;padding-left:10px}
+.fitPhotos img{width:39px;height:39px;object-fit:cover;border-radius:50%;border:2px solid white;margin-left:-10px}
+#panel.wizard .fold .suggest button{font-size:clamp(12px,3.55vw,14px)}
+#panel.wizard .fold.open:has(#budget) {padding-bottom:0}
+#panel.wizard .outsideCost{font-size:13px;margin-top:12px}
+@media(max-width:365px){#panel.wizard .fold .suggest button{font-size:11.5px}}
+@media(max-height:740px){#panel.wizard #minimum-rate:not([hidden]){margin-top:0}.fitPhotos img{width:32px;height:32px}#panel.wizard .outsideCost{margin-top:4px}#panel.wizard .action{padding-top:5px}}
+
+#panel.wizard .body>.action{padding:16px 0 0;margin:0;position:static;min-height:0}
+#panel.wizard .body>.action .primary{font-weight:500}
+#panel.wizard>.body:has(#budget){flex:0 1 auto;padding-bottom:16px}
+#panel.wizard>.action{margin:0;flex-shrink:0}
+#routePreview{margin-top:24px;padding-bottom:var(--safe)}
+.previewTitle{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+#panel.wizard .previewTitle h2{font-size:20px;letter-spacing:-.03em;font-weight:500;margin:0}
+.previewTitle span{font-size:15px;color:#40535d}
+.previewRow{display:flex;gap:12px;overflow-x:auto;margin:0 calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-left:var(--gutter);scroll-snap-type:x proximity;scrollbar-width:none}
+.previewRow button{flex:0 0 44%;text-align:left;scroll-snap-align:start;display:block;align-self:start}
+.previewRow button:only-child{flex-basis:100%}
+.previewRow img{width:100%;height:clamp(90px,13svh,148px);border-radius:16px;margin-bottom:8px;object-fit:cover}
+.previewRow span,.previewRow small{display:block;font-size:14px;letter-spacing:-.02em;line-height:1.28}
+.previewRow small{font-size:13px;margin-top:3px}
+#panel.wizard .fold .step{margin:0 0 10px;padding-block:0}
+@media(min-height:741px){#panel.wizard .planScene{height:clamp(146px,20svh,215px)}}
+@media(max-height:740px){#panel.wizard .body>.action{padding-top:10px}#routePreview{margin-top:16px}}
+@media(prefers-reduced-motion:no-preference){#panel.wizard .planScene{transition:height .19s ease-out}}
+html[data-keyboard] #panel.wizard .planScene{transition:none}
+
+#panel.wizard .cash{min-height:55px;align-items:center}
+#panel.wizard .cash input::placeholder{font-weight:400;color:#536870}
+#panel.wizard .choices button:focus-visible{outline:0}
+#panel.wizard .choices button:focus-visible i{outline:2px solid #296482;outline-offset:3px;border-radius:50%}
+@media(min-height:741px){#panel.wizard:has(#budget) .planScene{height:clamp(160px,24svh,240px)}}
+html[data-keyboard] #panel.wizard:has(#budget) .planScene{height:48px}
 </style><link rel="preload" as="image" href="media/palms.jpg?v=e8aead0d7e"></head><body>
 <div id="shell"><main id="screen"></main><nav aria-label="Основное меню"></nav></div>
 <dialog id="panel" aria-label="Подробности"></dialog>
@@ -2047,6 +2158,7 @@ function syncKeyboard(){
  const v=window.visualViewport
  if(!v)return
  const root=document.documentElement.style
+ document.documentElement.toggleAttribute('data-keyboard',v.height<innerHeight-100)
  root.setProperty('--vvtop',v.offsetTop+'px')
  root.setProperty('--vvheight',v.height+'px')
  if(document.activeElement?.matches('.cash input'))scheduleBudgetView()
@@ -2072,7 +2184,7 @@ const entryCost=x=>canPlan(x.i)&&hasRate(x.i)&&(!stay(x.i)||dateIsReal(x.date)&&
 const estimate=x=>entryCost(x)===null?'Цена уточняется':(stay(x.i)?'от ':'')+money(entryCost(x))
 const topbar=(text,back='')=>`<div class="topbar">${back?`<button aria-label="Назад" class="circle" onclick="${back}">${icon('chevron-left')}</button>`:'<span></span>'}<b>${text}</b>${closeButton()}</div>`
 const lengthText=x=>nights(x)+' '+plural(nights(x),['ночь','ночи','ночей'])
-const choiceNames=['Вся поездка','Жильё','Экскурсии']
+const choiceNames=['Всё вместе','Жильё','Экскурсии']
 let spec,stepNo=0,cal,proposal=[],recent=[]
 function remember(i){recent=[i,...recent.filter(j=>j!==i)].slice(0,4);try{localStorage.setItem('kingdom3.recent',JSON.stringify(recent))}catch{}}
 function searchOpen(){directSearch()}
@@ -2116,20 +2228,42 @@ function updateCounter(key,n,min,max){
  if(focused===less&&less.disabled)more.focus({preventScroll:true})
  if(focused===more&&more.disabled)less.focus({preventScroll:true})
 }
+function planAction(){
+ return ['Посмотреть маршрут','Посмотреть отели','Выбрать экскурсии'][spec.type]
+}
+function slideBudget(range){
+ const limit=Number(range.dataset.max)
+ const value=Number(range.value)
+ const step=currency==='RUB'?1000:10
+ chooseBudget(value===100?0:inputUSD(String(Math.max(step,Math.round(displayValue(limit)*value/100/step)*step))))
+}
 function planner(n){
  stepNo=n
  const s=spec
  const summaries=[choiceNames[s.type],spanDate(s),guests(s.a),s.budgetError?'Проверьте сумму':s.limit?'До '+money(s.limit):'Без ограничений']
- const captions=['Что подобрать?','Когда?','Кто едет?','Бюджет на всех']
- let open=[
- `<button class="findPlace" onclick="directSearch()">${icon('search')} Место, отель или экскурсия</button>
+ const captions=['Что ищем','Даты','Гости','Бюджет']
+ const scope=['Жильё и экскурсии','Проживание','Экскурсии'][s.type]
+ const budgetLabel=scope+' на '+lengthText(s)
+ const open=[
+ `<button class="findPlace" onclick="directSearch()">${icon('search')} Найти отель или экскурсию</button>
  <div class="choices">${[0,2,1].map((pic,j)=>`<button aria-pressed="${s.type===j}" onclick="choosePlanType(${j})"><i class="isleArt" style="--idx:${pic}"></i>${choiceNames[j]}</button>`).join('')}</div>`,
- '',counter('Гости','a',s.a,1,s.type===2?15:4,'groupCount')+'<small>'+ (s.type===2?'До 15 гостей на экскурсию. ':'Подбираем один номер до 4 гостей. ')+'Считаем по взрослому тарифу. Для экскурсии к мантам детский тариф можно выбрать отдельно.</small>',
- `<label class="cash">До <input id="budget" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Бюджет в ${currencyName()}" aria-describedby="budget-error" placeholder="Сумма" oninput="setBudget(this)"> ${currencySign()}</label><small id="budget-share"></small><small id="budget-error" class="planError" role="status"></small><div class="suggest">${[300,500,800,0].map(v=>`<button data-budget="${v}" onclick="chooseBudget(${v})" aria-pressed="${!s.budgetError&&displayValue(v)===displayValue(s.limit)}">${v?money(v):'Любой'}</button>`).join('')}</div><small>Перелёт, питание и трансфер до Тодду считаются отдельно.</small>`
+ '',counter('Гости','a',s.a,1,s.type===2?15:4,'groupCount')+'<small>'+ (s.type===2?'До 15 человек.':'В одном номере до четырёх человек.')+' Пока считаем по взрослому тарифу.</small>',
+ `<div class="costHeading">${budgetLabel}</div>
+ <label class="cash"><input id="budget" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Бюджет в ${currencyName()}" aria-describedby="budget-error" placeholder="Укажите сумму" oninput="setBudget(this)"><span>${currencySign()}</span></label>
+ <small id="budget-error" class="planError" role="status"></small>
+ <input id="costRange" aria-label="Максимальная сумма" type="range" min="0" max="100" step="1" oninput="slideBudget(this)">
+ <div class="suggest">${(currency==='RUB'?[25000,50000,75000,0].map(v=>inputUSD(String(v))):[300,500,800,0]).map(v=>`<button data-budget="${v}" onclick="chooseBudget(${v})">${v?money(v):'Без лимита'}</button>`).join('')}</div>
+ <small id="budget-share"></small><small class="outsideCost">Перелёт, трансфер и еда считаются отдельно.</small>`
  ][n]
- modal('wizard',topbar('Отдых на Тодду')+`<div class="body">${captions.map((t,i)=>`<div class="fold ${n===i?'open':''}">${n===i?`<h2>${t}</h2>${open}`:`<button onclick="${i===1?'openCalendar(true)':'planner('+i+')'}"><span>${t}</span><b>${summaries[i]}</b></button>`}</div>`).join('')}</div><div class="action"><button class="under" onclick="planIsland(true)">Сбросить</button><button class="primary" onclick="propose()">${icon('search')} Подобрать</button></div>`,'Подбор поездки')
+ const rows=captions.map((t,i)=>`<div class="fold ${n===i?'open':''}">${n===i?open:`<button onclick="${i===1?'openCalendar(true)':'planner('+i+')'}"><span>${t}</span><b>${summaries[i]}</b>${icon('chevron-right')}</button>`}</div>`).join('')
+ modal('wizard',`<div class="topbar planScene">${img('sands')}<div>Тодду</div>${closeButton()}</div>
+ <div class="body">${rows}${n===3?'</div>':''}
+ <div class="action"><button class="restartPlan" aria-label="Начать заново" title="Начать заново" onclick="planIsland(true)">${icon('rotate-ccw')}</button>
+ <button class="primary" onclick="propose()">${planAction()}</button></div>${n===3?'':'<div id="routePreview"></div></div>'}`,'План поездки')
+ showPlanPreview()
  if(n===3)bindBudget()
  const body=$('.body',panel),fold=$('.fold.open',panel)
+ if(!reduce.matches)fold.animate([{opacity:.35,translate:'0 8px'},{opacity:1,translate:'none'}],{duration:245,easing:motionEase})
  const hidden=fold.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom
  if(hidden>0)body.scrollTop+=hidden+12
 }
@@ -2150,6 +2284,8 @@ function scheduleBudgetView(){
 function bindBudget(){
  const input=$('#budget')
  input.value=spec.budgetText??inputValue(spec.limit)
+ input.addEventListener('blur',()=>formatBudgetField(input))
+ formatBudgetField(input)
  markBudget(input)
  // Text + inputmode keeps the iPhone keypad, but allows setting an insertion
  // point after an existing amount. Later taps can still edit the middle.
@@ -2175,9 +2311,11 @@ function setBudget(input){
 function markBudget(input){
  input.setAttribute('aria-invalid',String(spec.budgetError))
  $('#budget-error').textContent=spec.budgetError?'Введите положительную сумму до '+money(9999999):''
- valueChange($('#budget-share'),spec.limit&&spec.a>1?money(spec.limit/spec.a)+' на гостя · '+guests(spec.a):'')
+ valueChange($('#budget-share'),spec.limit&&spec.a>1?money(spec.limit/spec.a)+' на человека':'')
  $$('[data-budget]',panel).forEach(b=>b.setAttribute('aria-pressed',String(!spec.budgetError&&displayValue(Number(b.dataset.budget))===displayValue(spec.limit))))
- const rates=(spec.type===2?availableTours():fittingRooms()).filter(hasRate).map(i=>entryCost(makeEntry(i)))
+ const options=(spec.type===2?availableTours():fittingRooms()).filter(hasRate)
+ const rates=options.map(i=>entryCost(makeEntry(i)))
+ const matches=options.filter((_,k)=>rates[k]<=budgetCap(spec.limit))
  let guide=$('#minimum-rate',panel)
  if(!guide){
   guide=document.createElement('small')
@@ -2185,21 +2323,48 @@ function markBudget(input){
   $('.suggest',panel).after(guide)
  }
  const min=Math.min(...rates)
+ const slider=$('#costRange')
+ const ceiling=Math.max(currency==='RUB'?inputUSD('100000'):1000,Math.ceil(Math.max(...rates)*1.5/100)*100)
+ slider.dataset.max=ceiling
+ slider.value=spec.limit?Math.min(99,Math.round(100*spec.limit/ceiling)):100
+ slider.style.setProperty('--level',slider.value+'%')
+ slider.setAttribute('aria-valuetext',spec.limit?money(spec.limit):'Без лимита')
+ const cash=$('.wizard .cash')
+ cash.classList.toggle('hasValue',!!input.value)
+ input.style.width=input.value?Math.min(12,input.value.length+.4)+'ch':''
+ input.style.fontSize=!input.value?'clamp(25px,7vw,32px)':input.value.length>7?'26px':''
  const short=spec.limit&&budgetCap(spec.limit)<min
  guide.hidden=!rates.length||spec.budgetError
  if(!guide.hidden){
-  const label=spec.type===2?'Экскурсия':('Жильё на '+lengthText(spec))
-  guide.innerHTML=label+' от '+money(min)+(short?'. Не хватает '+money(min-spec.limit)+'. <button class="under" onclick="chooseBudget('+min+')">Указать '+money(min)+'</button>':'')
+  const words=spec.type===2?['экскурсия','экскурсии','экскурсий']:['отель','отеля','отелей']
+  const count=matches.length
+  const label=short?'Минимум '+money(min):count+' '+plural(count,words)+' от '+money(min)
+  const key=options.join(',')+'-'+count
+  if(guide.dataset.key!==key){
+   guide.dataset.key=key
+   const photos=(count?matches:[options[rates.indexOf(min)]]).slice(0,3).map(i=>img(items[i].photos[0])).join('')
+   guide.innerHTML=`<span class="fitPhotos">${photos}</span><span>${label}${short?`<button class="under" onclick="chooseBudget(${min})">Выбрать минимум</button>`:''}</span>`
+   if(!reduce.matches)guide.animate([{opacity:.55,translate:'0 3px'},{opacity:1,translate:'none'}],{duration:170})
+  }
+ }
+}
+function formatBudgetField(input){
+ if(spec.limit&&!spec.budgetError&&document.activeElement!==input){
+  input.value=displayValue(spec.limit).toLocaleString('ru')
+  input.style.width=Math.min(12,input.value.length+.4)+'ch'
  }
 }
 function chooseBudget(value){
  const input=$('#budget')
  input.value=inputValue(value)
  setBudget(input)
+ formatBudgetField(input)
 }
 function choosePlanType(type){
  if(spec.type!==type){proposal=[];spec.edited=false;spec.dayOnly=false}
  spec.type=type
+ $('.wizard .primary').textContent=planAction()
+ showPlanPreview()
  if(type!==2&&spec.a>4){spec.a=4;planner(0);return}
  $$('.choices button',panel).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===type)))
 }
@@ -2210,6 +2375,7 @@ function groupCount(k,n){
  spec.a=guests
  proposal=spec.edited?proposal.filter(x=>!stay(x.i)||items[x.i].max>=guests).map(x=>({...x,a:guests})):[]
  updateCounter(k,spec.a,1,max)
+ showPlanPreview()
 }
 const makeEntry=(i,offset=0)=>({i,a:spec.a,b:0,k:0,date:shift(spec.date,offset),end:spec.end})
 const fittingRooms=()=>groups[2].filter(i=>canPlan(i)&&items[i].max>=spec.a)
@@ -2235,26 +2401,54 @@ function rescheduleTour(i,date){
  offer(true)
 }
 
-function propose(){
+function planSelection(){
  const s=spec,cap=budgetCap(s.limit)
+ const rooms=fittingRooms().filter(hasRate).sort((a,b)=>entryCost(makeEntry(a))-entryCost(makeEntry(b)))
+ const room=rooms.length?makeEntry(rooms[0]):null
+ const result=[]
+ if(s.type!==2&&room&&entryCost(room)<=cap)result.push(room)
+ if(s.type!==1&&(s.type===2||result.length)){
+  let offset=firstTourOffset()
+  for(const i of availableTours().filter(hasRate)){
+   if(offset>=nights(s))break
+   const x=makeEntry(i,offset)
+   if(sum(result)+entryCost(x)<=cap){result.push(x);offset++}
+  }
+ }
+ return result
+}
+function showPlanPreview(){
+ const box=$('#routePreview',panel)
+ if(!box)return
+ if(dateError(spec,true)||spec.budgetError){box.replaceChildren();return}
+ const list=spec.edited?proposal:planSelection()
+ if(!list.length){
+  box.innerHTML='<button class="edit" onclick="planner(3)">За эту сумму вариантов нет. Изменить бюджет</button>'
+  return
+ }
+ const total=money(sum(list))
+ const rows=list.map(x=>`<button onclick="previewItem(${x.i})">${img(items[x.i].photos[0])}<span>${items[x.i].name}</span><small>${stay(x.i)?lengthText(x):fmt(x.date)} · ${money(entryCost(x))}</small></button>`).join('')
+ box.innerHTML=`<div class="previewTitle"><h2>${spec.edited?'Ваш выбор':'На ваши даты'}</h2><span>от ${total}</span></div><div class="previewRow">${rows}</div>`
+ if(!reduce.matches)box.animate([{opacity:.55,translate:'0 6px'},{opacity:1,translate:'none'}],{duration:225,easing:motionEase})
+}
+function previewItem(i){
+ const step=stepNo,scroll=$('.body',panel).scrollTop,x=$('.previewRow').scrollLeft
+ const entry=(spec.edited?proposal:planSelection()).find(item=>item.i===i)
+ detailReturn=()=>{
+  planner(step)
+  $('.body',panel).scrollTop=scroll
+  $('.previewRow').scrollLeft=x
+ }
+ detail(i,-1,{...entry})
+}
+function propose(){
+ const s=spec
  if(s.budgetError){if(stepNo!==3)planner(3);$('#budget').focus();return}
  if(dateError(s,true)){openCalendar(true);return}
  // Keep the user's edited list when returning from the budget field. If it
  // now exceeds the limit, offer() reports the difference without dropping trips.
  if(s.edited){offer();return}
- s.edited=false
- const rooms=fittingRooms().filter(hasRate).sort((a,b)=>entryCost(makeEntry(a))-entryCost(makeEntry(b)))
- const room=rooms.length?makeEntry(rooms[0]):null
- proposal=[]
- if(s.type!==2&&room&&entryCost(room)<=cap)proposal.push(room)
- if(s.type!==1&&(s.type===2||proposal.length)){
-  let offset=firstTourOffset()
-  for(const i of availableTours().filter(hasRate)){
-   if(offset>=nights(s))break
-   const x=makeEntry(i,offset)
-   if(sum(proposal)+entryCost(x)<=cap){proposal.push(x);offset++}
-  }
- }
+ proposal=planSelection()
  offer()
 }
 const sum=a=>a.reduce((s,x)=>s+(entryCost(x)??0),0)
@@ -2756,15 +2950,15 @@ function tripStart(){
  const options=[
   ['date','Даты',spec?spanDate(spec):'Выбрать','quickPlan(1)'],
   ['guests','Гости',spec?guests(spec.a):'Указать','quickPlan(2)'],
-  ['bag','Бюджет',spec?.limit?money(spec.limit):'На всех','planIsland();planner(3)']
+  ['bag','Бюджет',spec?.limit?money(spec.limit):'Без лимита','planIsland();planner(3)']
  ]
  const picks=[...saved].reverse().filter(canPlan).slice(0,3)
  return `<div class="tripStart">
-  <div class="tripIntro">${img('2-1')}<div><h2>Отдых на Тодду</h2><p>Подберите жильё и экскурсии на свои даты.</p></div></div>
+  <div class="tripIntro">${img('2-1')}<div><h2>Тодду</h2><p>${spec?spanDate(spec)+' · '+guests(spec.a):'Выберите даты поездки'}</p></div></div>
   <div class="tripOptions">${options.map(([art,title,sub,action])=>`<button onclick="${action}">${travelIcon(art)}<b>${title}</b><small>${sub}</small></button>`).join('')}</div>
-  <button class="primary wide" onclick="planIsland()">Спланировать отдых</button>
+  <button class="primary wide" onclick="planIsland()">Составить маршрут</button>
   ${picks.length?`<h3>Из сохранённого</h3>${picks.map(resultRow).join('')}`:''}
-  <h3>С чего начать</h3>
+  <h3>Перед поездкой</h3>
   <button class="tripPrompt" onclick="showTripLocation(4)">${travelIcon('pin')}<span><b>Куда прибывает катер</b><small>Посмотреть порт на карте</small></span>${icon('chevron-right')}</button>
   <button class="tripPrompt" onclick="directSearch();chooseTopic('жильё')">${travelIcon('bed')}<span><b>Где остановиться</b><small>Жильё и расстояние до пляжа</small></span>${icon('chevron-right')}</button>
   <button class="tripPrompt" onclick="focusComparison()">${travelIcon('camera')}<span><b>Сравнить туры</b><small>Маршруты и цены из архива</small></span>${icon('chevron-right')}</button>
@@ -2976,7 +3170,7 @@ function switchCurrency(code,a,b){
   $('.compareSettings [aria-pressed=true]',panel)?.focus({preventScroll:true})
  }else{
   $('.currencyPicker select',screenBox)?.focus({preventScroll:true})
-  notify('Все цены в '+currencyName()+' · Курс на 23.12.2026')
+
  }
 }
 const external=(url,label)=>`<a href="${url}" rel="noopener noreferrer" target="_blank">${label} ↗</a>`
@@ -3018,7 +3212,7 @@ function islandResults(){
  const discover=local?'':`<div class="searchActions"><button class="link" onclick="planIsland()">${icon('calendar-days')} Подобрать по датам</button><button class="link" onclick="focusComparison()">${icon('columns-2')} Сравнить туры</button></div>`
  const history=local?'':list('Недавно смотрели',recent,'<button onclick="clearRecent()">Очистить</button>')
  const mapList=searchSection('На карте Тодду',(local?[sunnyPin,3,2,4,15,5,6,7,8,11,12,0,1]:[4,5,6,7,8,15,11,12]).map(placeRow).join(''))
- const more=local?mapList+list('Экскурсии с Тодду',[1,0,9,13,15,12,19]):list('Жильё на Тодду',groups[2])+list('На воде и у берега',[1,0,9,13,15,12,19])+list('Туры из архива',packages)+mapList
+ const more=local?mapList+list('Экскурсии с Тодду',[1,0,9,13,15,12,19]):list('Отели и гостевые дома',groups[2])+list('На воде и у берега',[1,0,9,13,15,12,19])+list('Туры из архива',packages)+mapList
  const results=$('#results')
  results.innerHTML=exploreTopics(local)+discover+history+more
  results.scrollTop=0
@@ -3062,7 +3256,7 @@ function packageDetails(i){
  const d=items[i]
  modal('details',`<div class="tools">${closeButton()}${heart(i)}</div><div class="body">${gallery(d)}<div class="info"><h1>${d.name}</h1><small>${d.meta} · Архив</small>${d.post===1482?'<p>Расду, рыбалка, снорклинг с мантами и день на Ellaidhoo.</p>':''}${itinerary(d)}
  ${d.name.includes('Тодду')?'<button class="link" onclick="openRelated(sunnyId)">'+icon('map')+' Гид по Тодду · Sunny Beach</button>':''}<section class="tourPart"><h3>Об этом предложении</h3><small>Это цена из архива Kingdom. На другие даты стоимость и наличие мест могут отличаться.</small>
-  <p>${external('https://t.me/Maldives_Kingdom/'+d.post,'Публикация агентства')} · ${tourMoney(d)}${d.fare===tourMoney(d)?'':' (пересчёт по курсу ЦБ на 23.12.2026)'}</p><small>Снимки для иллюстрации. Наличие мест уточняйте у агентства.</small></section></div></div>
+  <p>${external('https://t.me/Maldives_Kingdom/'+d.post,'Публикация агентства')} · ${tourMoney(d)}${d.fare===tourMoney(d)?'':' (примерная цена)'}</p><small>Снимки для иллюстрации. Наличие мест уточняйте у агентства.</small></section></div></div>
  <div class="action"><div><strong>${tourMoney(d)}</strong><small>${d.post===1482?d.basis:d.pax===3?'за гостя при поездке втроём':'за гостя при поездке вдвоём'}</small></div><button class="primary" onclick="compareTours(${i})">Сравнить</button></div>`,d.name)
 }
 let comparisonOrigin=null
@@ -3084,7 +3278,7 @@ function compareTours(a=packages[0],b=a===packages[2]?packages[0]:packages[2]){
  ${row('Перелёт',d=>d.flight)}
 
  ${both((d,i)=>`<button class="primary" onclick="comparisonOrigin=[${a},${b}];detail(${i})">О туре</button>`)}
- ${both(d=>external('https://t.me/Maldives_Kingdom/'+d.post,'Пост в Telegram'))}</div><small>${duo.some(i=>tourMoney(items[i])!==items[i].fare)?'Приблизительно по курсу ЦБ на 23.12.2026. ':''}Уточните у агентства цену на ваши даты и состав группы.</small></div>`,'Сравнение туров')
+ ${both(d=>external('https://t.me/Maldives_Kingdom/'+d.post,'Пост в Telegram'))}</div><small>${duo.some(i=>tourMoney(items[i])!==items[i].fare)?'Цены с ≈ пересчитаны для сравнения. ':''}Уточните у агентства цену на ваши даты и состав группы.</small></div>`,'Сравнение туров')
  if(replacing){
   const k=duo.findIndex((v,i)=>old[i]!==v)
   $('.body',panel).scrollTop=previous
@@ -3712,8 +3906,8 @@ const heroStories=[
 ]
 function story(){
  return `<div class="slides stories" ${cat?"hidden":""}><div class="track" onscroll="moveDots(this)">${heroStories.map(([f,title,line,i],k)=>`<button class="slide" onclick="openFeature(this,${i})">${img(f)}<span class="caption"><strong>${title}</strong><span>${line} ${icon('arrow-up-right')}</span></span></button>`).join('')}</div>${dots(heroStories.length)}
- <div class="mast"><div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 23Q12 17 21 23T39 23M5 29Q13 24 21 29T37 29M10 34Q15 31 21 34T32 34M10 16a11 11 0 0 1 22 0M21 2v3M5 7l3 3M37 7l-3 3"/></svg><span>Kingdom of Maldives</span>${currencyPicker()}</div>
- <button class="demoMark" onclick="aboutDemo()">Демо</button><button class="circle findHero" aria-label="Поиск по Мальдивам" onclick="searchOpen()">${icon('search')}</button></div>
+ <div class="mast"><div class="brand"><svg viewBox="0 0 42 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 23Q12 17 21 23T39 23M5 29Q13 24 21 29T37 29M10 34Q15 31 21 34T32 34M10 16a11 11 0 0 1 22 0M21 2v3M5 7l3 3M37 7l-3 3"/></svg><button class="brandName" onclick="aboutDemo()">Kingdom of Maldives</button>${currencyPicker()}</div>
+ <button class="circle findHero" aria-label="Поиск по Мальдивам" onclick="searchOpen()">${icon('search')}</button></div>
  <button class="cycle prev" aria-label="Предыдущий сюжет" onclick="stepStory(-1)">${icon('chevron-left')}</button><button class="cycle next" aria-label="Следующий сюжет" onclick="stepStory(1)">${icon('chevron-right')}</button></div>`
 }
 function stepStory(by){
@@ -3740,7 +3934,7 @@ function chooseDestination(n){
 }
 function hotelGuide(){
  return `<section class="guideBlock"><h2>План на Тодду</h2>
- <button class="featureLine" onclick="planIsland()"><span class="featurePhoto planIcon">${travelIcon('bag')}</span><span><b>Подобрать поездку</b><small>Даты, гости и бюджет на всех</small></span>${icon('chevron-right')}</button>
+ <button class="featureLine" onclick="planIsland()"><span class="featurePhoto planIcon">${travelIcon('bag')}</span><span><b>Спланировать отдых</b><small>Выбрать даты и прикинуть расходы</small></span>${icon('chevron-right')}</button>
  <button class="featureLine" onclick="category(3)"><span class="featurePhoto planIcon">${travelIcon('pin')}</span><span><b>Остров за день</b><small>От рассветного пляжа до заката</small></span>${icon('chevron-right')}</button></section>`
 }
 function coastRow(){
@@ -3920,7 +4114,7 @@ function stayBadge(i){
  const details=[d.walk?stayTime(i):'',d.film===13?'Только взрослые':'до '+d.max+' гостей',breakfastIncluded(d)?'завтрак включён':d.services.includes('pool')?'бассейн':d.services.includes('balcony')?'балкон':''].filter(Boolean)
  details[0]=details[0][0].toUpperCase()+details[0].slice(1)
  const total=room?(dates?'<b>'+money(room.rate*nights(dates))+'</b> за '+lengthText(dates)+' · '+money(room.rate)+' за ночь':'<b>от '+money(room.rate)+'</b> за ночь'):'Нужно несколько номеров'
- return `<small>${details.join(' · ')}</small><span class="rate">${total}</span>${h.score?`<small class="score">★ ${h.score}/10 · ${h.reviews} отз. · архив</small>`:''}`
+ return `<small>${details.join(' · ')}</small><span class="rate">${total} <span class="samplePrice">· пример</span></span>${h.score?`<small class="score" aria-label="Архив Booking.com, ${h.reviews} отзывов">★ ${h.score} <span>(${h.reviews})</span></small>`:''}`
 }
 
 // Two palm fronds and a star identify the filmed review, independently of guest scores.
@@ -4121,12 +4315,13 @@ function stayList(opts=roomFilter){
 function staysFeed(){
  const list=stayList(),pins=list.filter(i=>items[i].pin!=null)
  const n=roomFilter.features.length+(roomFilter.size>1)+(roomFilter.rate<150)
- return `<section class="staysFeed"><div class="stayHeadline"><h1>Жильё на Тодду</h1>
- <button onclick="openStayFilter()" aria-label="Фильтры жилья">${icon('sliders-horizontal')}${n?' '+n:''}</button></div>
- <div class="stayCount"><small class="demoLine">${list.length} ${plural(list.length,['вариант','варианта','вариантов'])} · Цены для примера</small>
+ return `<section class="staysFeed">
+ <div class="stayRibbon">
+ <div class="stayHeadline"><button onclick="openStayFilter()" aria-label="Фильтры жилья">${icon('sliders-horizontal')}${n?' '+n:''}</button></div>
+ <div class="staySort">${sortline()}${pins.length?`<button onclick="mapStays()" aria-label="Показать на карте, ${pins.length}">${icon('map')}<span>Карта</span></button>`:''}</div></div>
+ <div class="stayCount"><h1>${list.length} ${plural(list.length,['отель','отеля','отелей'])} <span>на Тодду</span></h1>
  ${list.length>1?`<button onclick="compareStays(${list[0]},${list[1]})">${icon('columns-2')} Сравнить</button>`:''}</div>
- <div class="staySort">${sortline()}${pins.length?`<button onclick="mapStays()">${icon('map')} Карта · ${pins.length}</button>`:''}</div>
- ${spec&&!dateError(spec,true)?`<small class="stayDates">${spanDate(spec)} · ${guests(stayParty(roomFilter))} · за один номер</small>`:''}
+ ${spec&&!dateError(spec,true)?`<small class="stayDates">${spanDate(spec)} · ${guests(stayParty(roomFilter))}</small>`:''}
  ${n?`<div class="activeStays">${[...roomFilter.features,...(roomFilter.rate<150?['rate']:[])].map(k=>`<button onclick="removeStayFilter('${k}')">${k==='rate'?'До '+money(roomFilter.rate):stayFeatureName(k)} ${icon('x')}</button>`).join('')}<button class="resetStay" onclick="resetStays()">Сбросить фильтры</button></div>`:''}
  ${list.length?grid(list):stayParty(roomFilter)>4?'<p>В одном номере до 4 человек. В меню «Гости» выберите, сколько человек будет в номере.</p>':'<p>По этим условиям ничего нет. Измените бюджет или удобства.</p>'}
  </section>`
